@@ -32,7 +32,41 @@
       </button>
     </nav>
 
-    <Teleport to="body">
+    <MobileDrawer
+      v-if="isMobile"
+      :open="categoryModalOpen"
+      title="歌单分类"
+      label="歌单分类"
+      panel-class="playlist-category-drawer"
+      @close="closeCategoryModal"
+    >
+      <div class="playlist-category-modal__body">
+        <section
+          v-for="group in visibleCategoryGroups"
+          :key="group.id"
+          class="playlist-category-modal__group"
+        >
+          <header>
+            <strong>{{ group.name }}</strong>
+            <small>{{ group.tags.length }} 个分类</small>
+          </header>
+          <div>
+            <button
+              v-for="category in group.tags"
+              :key="categoryKey(category)"
+              type="button"
+              :aria-current="isActiveCategory(category) ? 'page' : undefined"
+              :class="{ active: isActiveCategory(category) }"
+              @click="selectCategory(category, { closeModal: true })"
+            >
+              {{ category.name }}
+            </button>
+          </div>
+        </section>
+      </div>
+    </MobileDrawer>
+
+    <Teleport v-else to="body">
       <Transition name="playlist-category-modal">
         <div
           v-if="categoryModalOpen"
@@ -132,6 +166,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { X } from 'lucide-vue-next'
+import MobileDrawer from '../../components/MobileDrawer.vue'
+import { useResponsiveLayout } from '../../composables/useResponsiveLayout'
 import PlaylistCard from '../../components/PlaylistCard.vue'
 import SectionTitle from '../../components/SectionTitle.vue'
 import { useLoadMoreTrigger } from '../../composables/useLoadMoreTrigger'
@@ -140,6 +176,7 @@ import { createLruCache } from '../../utils/lruCache'
 import { isAbortError } from '../../utils/request'
 import { waitForMinimumDelay } from '../../utils/time'
 
+const { isMobile2D: isMobile } = useResponsiveLayout()
 const PLAYLIST_LIMIT = 30
 const PLAYLIST_SKELETON_COUNT = 24
 const PLAYLIST_SKELETON_MIN_MS = 420

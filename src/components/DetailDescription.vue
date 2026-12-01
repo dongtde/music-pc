@@ -11,14 +11,29 @@
     >{{ text }}</button>
   </p>
 
+  <MobileDrawer
+    v-if="isMobile"
+    :open="visible"
+    :title="title"
+    :label="title"
+    :panel-id="drawerId"
+    :panel-class="{ 'detail-description-drawer': true, 'detail-description-drawer--cover': Boolean(coverTint) }"
+    :panel-style="drawerStyle"
+    @close="visible = false"
+  >
+    <div class="detail-description-drawer__body">
+      <div class="detail-description-drawer__scroll" tabindex="0" role="document" :aria-label="title">
+        <p class="detail-description-drawer__text">{{ text }}</p>
+      </div>
+    </div>
+  </MobileDrawer>
+
   <NDrawer
+    v-else
     :id="drawerId"
     v-model:show="visible"
     class="detail-description-drawer"
-    :class="{
-      'detail-description-drawer--cover': coverTint,
-      'detail-description-drawer--dragging': dragging
-    }"
+    :class="{ 'detail-description-drawer--cover': Boolean(coverTint) }"
     :style="drawerStyle"
     :aria-label="title"
     placement="bottom"
@@ -29,18 +44,8 @@
     :trap-focus="true"
     :block-scroll="true"
     to="body"
-    @after-leave="resetDrag"
   >
     <div class="detail-description-drawer__body">
-      <div
-        class="detail-description-drawer__drag"
-        aria-hidden="true"
-        @pointerdown="startDrag"
-        @pointermove="moveDrag"
-        @pointerup="endDrag"
-        @pointercancel="cancelDrag"
-        @lostpointercapture="cancelDrag"
-      ><span /></div>
       <div class="detail-description-drawer__scroll" tabindex="0" role="document" :aria-label="title">
         <p class="detail-description-drawer__text">{{ text }}</p>
       </div>
@@ -52,6 +57,8 @@
 import { computed, onDeactivated, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { NDrawer } from 'naive-ui'
+import { useResponsiveLayout } from '../composables/useResponsiveLayout'
+import MobileDrawer from './MobileDrawer.vue'
 import '../styles/detail-description.css'
 
 defineOptions({ inheritAttrs: false })
@@ -63,22 +70,15 @@ const props = defineProps({
 })
 
 const router = useRouter()
+const { isMobile2D: isMobile } = useResponsiveLayout()
 const descriptionRoot = ref(null)
 const visible = ref(false)
 const coverTint = ref('')
 const drawerId = `detail-description-${useId()}`
-const dragging = ref(false)
-const dragOffset = ref(0)
-let dragStartY = 0
-let dragPointerId = null
-const drawerStyle = computed(() => ({
-  ...(coverTint.value ? { '--detail-cover-tint': coverTint.value } : {}),
-  '--description-drag-offset': `${dragOffset.value}px`
-}))
+const drawerStyle = computed(() => coverTint.value ? { '--detail-cover-tint': coverTint.value } : {})
 
 function openDescription() {
-  if (!props.text || !descriptionRoot.value) return
-  resetDrag()
+  if (!descriptionRoot.value) return
   coverTint.value = window.getComputedStyle(descriptionRoot.value)
     .getPropertyValue('--detail-cover-tint').trim()
   visible.value = true
@@ -86,41 +86,6 @@ function openDescription() {
 
 function closeDescription() {
   visible.value = false
-  dragging.value = false
-  dragPointerId = null
-}
-
-function startDrag(event) {
-  if (!event.isPrimary || event.button !== 0) return
-  dragStartY = event.clientY
-  dragPointerId = event.pointerId
-  dragging.value = true
-  event.currentTarget.setPointerCapture(event.pointerId)
-}
-
-function moveDrag(event) {
-  if (!dragging.value || event.pointerId !== dragPointerId) return
-  dragOffset.value = Math.max(0, event.clientY - dragStartY)
-}
-
-function endDrag(event) {
-  if (!dragging.value || event.pointerId !== dragPointerId) return
-  moveDrag(event)
-  const dismiss = dragOffset.value >= 72
-  dragging.value = false
-  dragPointerId = null
-  if (dismiss) visible.value = false
-  else dragOffset.value = 0
-}
-
-function cancelDrag() {
-  if (dragging.value) resetDrag()
-}
-
-function resetDrag() {
-  dragging.value = false
-  dragPointerId = null
-  dragOffset.value = 0
 }
 
 watch([() => router.currentRoute.value.fullPath, () => props.text, () => props.subtitle], closeDescription)

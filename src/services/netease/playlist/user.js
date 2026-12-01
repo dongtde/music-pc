@@ -7,7 +7,7 @@ import {
   resizeNeteaseImage
 } from './shared'
 
-export async function getUserPlaylistLibraryData(uid, { limit = 100, offset = 0 } = {}) {
+export async function getUserPlaylistLibraryData(uid, { limit = 100, offset = 0, throwOnError = false } = {}) {
   const userId = String(uid ?? '')
 
   if (!userId) {
@@ -22,7 +22,10 @@ export async function getUserPlaylistLibraryData(uid, { limit = 100, offset = 0 
     limit,
     offset,
     timestamp: Date.now()
-  }).catch(() => ({}))
+  }).catch(error => {
+    if (throwOnError) throw error
+    return {}
+  })
   const { createdPlaylists, collectedPlaylists } = splitUserPlaylistItems(
     getUserPlaylistItems(response),
     userId

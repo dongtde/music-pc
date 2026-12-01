@@ -1,11 +1,11 @@
 <template>
   <div ref="pageRoot" class="view library-view" @scroll.passive="scheduleLibraryRangeUpdate">
-    <MobileLibraryHeader v-if="isMobile && environment.state.mode === '2d'" />
-    <section class="library-head" :class="{ 'library-head--mobile': isMobile && environment.state.mode === '2d' }">
+    <MobileLibraryHeader v-if="isMobileLibrary" @layout-change="scheduleLibraryRangeUpdate" />
+    <section class="library-head" :class="{ 'library-head--mobile': isMobileLibrary }">
       <div>
-        <span v-if="!isMobile || environment.state.mode !== '2d'" class="library-kicker">{{ activeMeta.kicker }}</span>
-        <h1>{{ activeMeta.title }}<small v-if="isMobile && environment.state.mode === '2d'">{{ tracks.length }} 首</small></h1>
-        <p v-if="!isMobile || environment.state.mode !== '2d'">{{ activeMeta.description }}</p>
+        <span v-if="!isMobileLibrary" class="library-kicker">{{ activeMeta.kicker }}</span>
+        <h1>{{ activeMeta.title }}<small v-if="isMobileLibrary">{{ tracks.length }} 首</small></h1>
+        <p v-if="!isMobileLibrary">{{ activeMeta.description }}</p>
       </div>
 
       <div v-if="showLibraryActions" class="library-actions">
@@ -85,8 +85,18 @@
             v-for="track in visibleRankedTracks"
             :key="track.id"
             :track="track"
+            :show-play-icon="!isMobileLibrary"
             @play="playTrack"
-          />
+          >
+            <template v-if="isMobileLibrary" #actions>
+              <button class="library-track-like" type="button" :class="{ 'is-liked': library.isTrackLiked(track) }" :aria-label="`${library.isTrackLiked(track) ? '取消喜欢' : '喜欢'} ${track.name}`" :aria-pressed="library.isTrackLiked(track)" :disabled="pendingLikes.has(String(track.id))" @click.stop="toggleTrackLike(track)">
+                <Heart :size="18" :fill="library.isTrackLiked(track) ? 'currentColor' : 'none'" />
+              </button>
+              <n-dropdown trigger="click" placement="bottom-end" :options="trackMenuOptions" @select="handleTrackMenu($event, track)">
+                <button class="library-track-more" type="button" :aria-label="`${track.name}的更多操作`" @click.stop><Ellipsis :size="18" /></button>
+              </n-dropdown>
+            </template>
+          </SongListRow>
         </div>
       </div>
     </section>
@@ -94,7 +104,7 @@
     <section v-else class="library-empty">
       <component :is="activeMeta.icon" :size="42" />
       <strong>{{ activeMeta.emptyTitle }}</strong>
-      <p>{{ activeMeta.emptyDescription }}</p>
+      <p v-if="!isMobileLibrary">{{ activeMeta.emptyDescription }}</p>
       <button v-if="isLocalView" type="button" @click="openLocalPicker">选择音频文件</button>
     </section>
   </div>
@@ -103,8 +113,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { CloudDownload, Heart, History, Play, RotateCw, Upload } from 'lucide-vue-next'
-import { useMessage } from 'naive-ui'
+import { CloudDownload, Ellipsis, Heart, History, Play, RotateCw, Upload } from 'lucide-vue-next'
+import { NDropdown, useMessage } from 'naive-ui'
 import MobileLibraryHeader from '../components/MobileLibraryHeader.vue'
 import SongListRow from '../components/SongListRow.vue'
 import { useQueuePlayback } from '../composables/useQueuePlayback'
@@ -113,9 +123,11 @@ import { useVirtualRows } from '../composables/useVirtualRows'
 import { useLibraryStore } from '../stores/library'
 import { useAuthStore } from '../stores/auth'
 import { useEnvironmentStore } from '../stores/environment'
-import { getDownloadedSongsData } from '../services/netease'
+import { usePlayerStore } from '../stores/player'
+import { getDownloadedSongsData, updateSongLikeStateData } from '../services/netease'
 import '../styles/library.css'
 import '../styles/playlist.css'
+import '../styles/mobile-library.css'
 
 const { isMobile, songRowHeight } = useResponsiveLayout()
 
@@ -124,6 +136,13 @@ const message = useMessage()
 const library = useLibraryStore()
 const auth = useAuthStore()
 const environment = useEnvironmentStore()
+const player = usePlayerStore()
+const isMobileLibrary = computed(() => isMobile.value && environment.state.mode === '2d')
+const pendingLikes = ref(new Set())
+const trackMenuOptions = [
+  { label: '播放', key: 'play' },
+  { label: '加入播放队列', key: 'queue' }
+]
 const pageRoot = ref(null)
 const fileInput = ref(null)
 const trackVirtualList = ref(null)
@@ -193,8 +212,8 @@ const activeMeta = computed(() => {
   }
 })
 const showDownloadSync = computed(() => isLocalView.value && auth.state.isLoggedIn)
-const showPlayAllAction = computed(() => !isLikedView.value)
-const showLibraryStats = computed(() => !isLikedView.value)
+const showPlayAllAction = computed(() => isMobileLibrary.value || !isLikedView.value)
+const showLibraryStats = computed(() => !isMobileLibrary.value && !isLikedView.value)
 const showLibraryActions = computed(
   () => isLocalView.value || showDownloadSync.value || showPlayAllAction.value
 )
@@ -220,6 +239,33 @@ watch(
 watch(viewType, () => {
   nextTick(updateLibraryVirtualRange)
 })
+
+async function toggleTrackLike(track) {
+  const id = String(track.id)
+  if (pendingLikes.value.has(id)) return
+  pendingLikes.value.add(id)
+  const liked = library.toggleLikedTrack(track)
+  try {
+    if (auth.userId.value && (/^\d+$/.test(id) || /^[a-f0-9]{32}$/i.test(id))) {
+      await updateSongLikeStateData({ id: track.id, uid: auth.userId.value, like: liked })
+    }
+    message.success(liked ? '已添加到我喜欢的音乐' : '已取消喜欢')
+  } catch (error) {
+    console.warn('Failed to sync library track like state:', error)
+    message.warning('云端喜欢状态同步失败，已保留本地记录')
+  } finally {
+    pendingLikes.value.delete(id)
+  }
+}
+
+function handleTrackMenu(action, track) {
+  if (action === 'play') {
+    playTrack(track)
+  } else if (action === 'queue') {
+    player.appendToQueue(track)
+    message.success('已加入播放队列')
+  }
+}
 
 function openLocalPicker() {
   fileInput.value?.click()

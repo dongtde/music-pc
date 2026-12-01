@@ -59,7 +59,7 @@ html[data-layout='mobile-2d'] .mobile-detail-page.app-shell--detail-page .route-
 }
 
 html[data-layout='mobile-2d'] .mobile-detail-page.app-shell--cover-detail {
-  --detail-page-bg: color-mix(in srgb, var(--detail-cover-tint) 64%, #19202b);
+  --detail-page-bg: var(--detail-cover-bg-dark, color-mix(in srgb, var(--detail-cover-tint) 64%, #19202b));
   --detail-page-surface: color-mix(in srgb, var(--detail-page-bg) 88%, #fff);
   --app-bg: var(--detail-page-bg);
   --topbar-bg: var(--detail-page-bg);
@@ -69,7 +69,7 @@ html[data-layout='mobile-2d'] .mobile-detail-page.app-shell--cover-detail {
 }
 
 html[data-layout='mobile-2d'][data-theme='light'] .mobile-detail-page.app-shell--cover-detail {
-  --detail-page-bg: color-mix(in srgb, var(--detail-cover-tint) 24%, #fff);
+  --detail-page-bg: var(--detail-cover-bg-light, color-mix(in srgb, var(--detail-cover-tint) 24%, #fff));
   --detail-page-surface: color-mix(in srgb, var(--detail-page-bg) 60%, #fff);
 }
 
@@ -78,6 +78,12 @@ html[data-layout='mobile-2d'] .app-shell:is(.app-shell--detail-page, .app-shell-
   --mobile-nav-height: 0px;
   --mobile-player-bottom-gap: 6px;
   display: grid;
+}
+
+html[data-layout='mobile-2d'] .app-shell:is(.app-shell--detail-page, .app-shell--mobile-detail) > .player:not(.player--full-screen) {
+  box-shadow:
+    0 -4px 16px rgba(0, 0, 0, .12),
+    0 8px 24px rgba(0, 0, 0, .16);
 }
 
 html[data-layout='mobile-2d'] .app-shell--mobile-detail.app-shell--player-expanded > .full-player-page {

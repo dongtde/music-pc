@@ -76,7 +76,7 @@
 .player > .track-summary small,
 .player > .player-center .progress-row,
 .player > .track-summary .icon-button,
-.player > .player-center .play-controls > button,
+.player > .player-center .play-controls > button:not(.play-button),
 .player > .player-center .control-popover-wrap > button,
 .player > .player-tools > .icon-button,
 .player > .player-tools > .control-popover-wrap > button {

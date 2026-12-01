@@ -1,14 +1,14 @@
 /* Extend the viewed playlist's artwork color through its page and transport. */
 :root .app-shell.app-shell--cover-detail,
 :root .queue-popover--cover-detail {
-  --detail-page-bg: color-mix(in srgb, var(--detail-cover-tint) 64%, #19202b);
+  --detail-page-bg: var(--detail-cover-bg-dark, color-mix(in srgb, var(--detail-cover-tint) 64%, #19202b));
   --detail-page-surface: color-mix(in srgb, var(--detail-page-bg) 88%, #fff);
   background: var(--detail-page-bg);
 }
 
 :root[data-theme='light'] .app-shell--cover-detail,
 :root[data-theme='light'] .queue-popover--cover-detail {
-  --detail-page-bg: color-mix(in srgb, var(--detail-cover-tint) 24%, #fff);
+  --detail-page-bg: var(--detail-cover-bg-light, color-mix(in srgb, var(--detail-cover-tint) 24%, #fff));
   --detail-page-surface: color-mix(in srgb, var(--detail-page-bg) 60%, #fff);
 }
 

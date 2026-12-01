@@ -1,181 +1,120 @@
 <template>
   <div class="view settings-view">
-    <header class="settings-header">
-      <div>
-        <span class="settings-kicker">偏好设置</span>
-        <h1>整理你的听歌界面</h1>
-        <p>把颜色、主题和弹窗动效调成顺手的样子。</p>
-      </div>
-    </header>
+    <div class="settings-content">
+      <header class="settings-page-header"><h1>设置</h1></header>
 
-    <section class="settings-layout">
-      <div class="settings-panel">
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <Palette :size="22" />
-            <div>
-              <h2>主题模式</h2>
-              <p>切换适合当前环境的显示方式。</p>
-            </div>
-          </div>
-
-          <div class="theme-choice">
-            <button
-              type="button"
-              :class="{ active: theme.state.mode === 'dark' }"
-              @click="theme.setTheme('dark')"
-            >
-              <Moon :size="22" />
-              <span>
-                <strong>深色主题</strong>
-                <small>适合夜间和沉浸播放</small>
-              </span>
-            </button>
-            <button
-              type="button"
-              :class="{ active: theme.state.mode === 'light' }"
-              @click="theme.setTheme('light')"
-            >
-              <Sun :size="22" />
-              <span>
-                <strong>浅色主题</strong>
-                <small>适合白天浏览和整理</small>
-              </span>
-            </button>
-          </div>
+      <section class="settings-group" aria-labelledby="settings-account-title">
+        <h2 id="settings-account-title" class="settings-group__title">账号</h2>
+        <div class="settings-card">
+          <button class="settings-item" type="button" aria-haspopup="dialog" @click="activeSetting = 'vip'">
+            <span class="settings-item__label">概念版 VIP</span>
+            <span class="settings-item__value" :title="vipStatusText">{{ vipStatusText }}</span>
+            <ChevronRight class="settings-item__arrow" :size="19" aria-hidden="true" />
+          </button>
         </div>
+      </section>
 
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <Paintbrush :size="22" />
-            <div>
-              <h2>主题色</h2>
-              <p>用于导航、按钮、进度和选中状态。</p>
-            </div>
+      <section class="settings-group" aria-labelledby="settings-appearance-title">
+        <h2 id="settings-appearance-title" class="settings-group__title">外观</h2>
+        <div class="settings-card">
+          <button class="settings-item" type="button" aria-haspopup="dialog" @click="activeSetting = 'theme'">
+            <span class="settings-item__label">主题模式</span>
+            <span class="settings-item__value">{{ theme.state.mode === 'dark' ? '深色' : '浅色' }}</span>
+            <ChevronRight class="settings-item__arrow" :size="19" aria-hidden="true" />
+          </button>
+          <button class="settings-item" type="button" aria-haspopup="dialog" @click="activeSetting = 'color'">
+            <span class="settings-item__label">主题色</span>
+            <span class="settings-item__value settings-item__value--color"><i :style="{ background: theme.state.primaryColor }" aria-hidden="true" />{{ currentColorLabel }}</span>
+            <ChevronRight class="settings-item__arrow" :size="19" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
+      <section class="settings-group" aria-labelledby="settings-motion-title">
+        <h2 id="settings-motion-title" class="settings-group__title">播放与动效</h2>
+        <div class="settings-card">
+          <label class="settings-item settings-item--toggle">
+            <span class="settings-item__label">减少动效</span>
+            <span class="settings-switch">
+              <input type="checkbox" role="switch" :checked="theme.state.reducedMotion" aria-label="减少动效" aria-describedby="settings-motion-description" @change="theme.setReducedMotion($event.target.checked)" />
+              <span class="settings-switch__track" aria-hidden="true" />
+            </span>
+          </label>
+          <button v-for="setting in animationSettings" :key="setting.id" class="settings-item" type="button" aria-haspopup="dialog" @click="activeSetting = setting.id">
+            <span class="settings-item__label">{{ setting.label }}</span>
+            <span class="settings-item__value">{{ selectedLabel(setting) }}</span>
+            <ChevronRight class="settings-item__arrow" :size="19" aria-hidden="true" />
+          </button>
+          <button class="settings-item" type="button" aria-haspopup="dialog" @click="activeSetting = 'duration'">
+            <span class="settings-item__label">动画时长</span>
+            <span class="settings-item__value">{{ theme.state.transitionDuration }} 毫秒</span>
+            <ChevronRight class="settings-item__arrow" :size="19" aria-hidden="true" />
+          </button>
+        </div>
+        <span id="settings-motion-description" class="settings-sr-only">关闭主题、页面切换与播放器弹层的非必要动画。</span>
+        <p v-if="theme.state.reducedMotion" class="settings-group__note" role="status">已减少动效，动画偏好仍会保留，关闭此模式后生效。</p>
+      </section>
+
+      <p class="settings-footer">设置自动保存，仅在当前设备生效</p>
+    </div>
+
+    <MobileDrawer
+      :open="activeSetting !== null"
+      :title="dialogTitle"
+      label="设置"
+      panel-class="settings-dialog"
+      @close="activeSetting = null"
+    >
+      <div class="settings-dialog__body">
+        <template v-if="activeChoice">
+          <div class="settings-choice-list" role="group" :aria-label="dialogTitle">
+            <button
+              v-for="option in activeChoice.options"
+              :key="option.value"
+              class="settings-choice"
+              type="button"
+              :aria-pressed="activeChoice.value === option.value"
+              @click="selectChoice(option.value)"
+            >{{ option.label }}</button>
           </div>
+        </template>
 
-          <div class="color-choice">
+        <template v-else-if="activeSetting === 'color'">
+          <div class="settings-color-options" role="group" aria-label="主题色">
             <button
               v-for="color in theme.colors"
               :key="color.value"
+              class="settings-color-option"
               type="button"
-              :class="{ active: theme.state.primaryColor === color.value }"
-              :style="{ '--swatch-color': color.value }"
-              @click="theme.setThemeColor(color.value)"
+              :aria-pressed="isSelectedColor(color.value)"
+              :title="color.value"
+              @click="selectColor(color.value)"
             >
-              <span class="color-swatch" />
-              <strong>{{ color.label }}</strong>
-              <small>{{ color.value }}</small>
-            </button>
-            <label class="custom-color">
-              <span>自定义</span>
-              <input
-                type="color"
-                :value="theme.state.primaryColor"
-                aria-label="自定义主题色"
-                @change="theme.setThemeColor($event.target.value)"
-              />
-            </label>
-          </div>
-        </div>
-
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <Wand2 :size="22" />
-            <div>
-              <h2>过渡效果</h2>
-              <p>选择切换主题时使用的动画。</p>
-            </div>
-          </div>
-
-          <div class="effect-list">
-            <button
-              v-for="effect in theme.effects"
-              :key="effect.value"
-              type="button"
-              :class="{ active: theme.state.transition === effect.value }"
-              @click="theme.setTransition(effect.value)"
-            >
-              <strong>{{ effect.label }}</strong>
-              <small>{{ effect.desc }}</small>
+              <span class="settings-color-swatch" :style="{ background: color.value }" aria-hidden="true" />
+              <span>{{ color.label }}</span>
             </button>
           </div>
-        </div>
+          <label class="settings-custom-color">
+            <span>自定义颜色</span>
+            <input type="color" :value="theme.state.primaryColor" aria-label="自定义主题色" @change="theme.setThemeColor($event.target.value)" />
+          </label>
+        </template>
 
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <ListMusic :size="22" />
-            <div>
-              <h2>播放列表动效</h2>
-              <p>打开播放器右侧列表时使用的弹窗过渡。</p>
-            </div>
-          </div>
-
-          <div class="effect-list">
-            <button
-              v-for="effect in theme.queueEffects"
-              :key="effect.value"
-              type="button"
-              :class="{ active: theme.state.queueTransition === effect.value }"
-              @click="theme.setQueueTransition(effect.value)"
-            >
-              <strong>{{ effect.label }}</strong>
-              <small>{{ effect.desc }}</small>
-            </button>
-          </div>
-        </div>
-
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <ArrowUpFromLine :size="22" />
-            <div>
-              <h2>大播放器动效</h2>
-              <p>{{ theme.state.reducedMotion ? '已开启减少动效，以下动画暂不播放。' : '手机端点击底部播放器时的展开与收起效果，选择后自动保存。' }}</p>
-            </div>
-          </div>
-
-          <div class="effect-list" role="group" aria-label="大播放器动效">
-            <button
-              v-for="effect in theme.fullPlayerEffects"
-              :key="effect.value"
-              type="button"
-              :class="{ active: theme.state.fullPlayerTransition === effect.value }"
-              :aria-pressed="theme.state.fullPlayerTransition === effect.value"
-              @click="theme.setFullPlayerTransition(effect.value)"
-            >
-              <strong>{{ effect.label }}</strong>
-              <small>{{ effect.desc }}</small>
-            </button>
-          </div>
-        </div>
-
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <Timer :size="22" />
-            <div>
-              <h2>过渡动画时间</h2>
-              <p id="transition-duration-description">统一控制页面切换、播放器显隐、播放列表和主题切换的时长，修改后自动保存。</p>
-            </div>
-          </div>
-
-          <div class="transition-duration-setting">
-            <label class="transition-duration-setting__value" for="transition-duration-slider">
-              <span>动画时长</span>
-              <strong>{{ theme.state.transitionDuration }} 毫秒</strong>
-            </label>
+        <template v-else-if="activeSetting === 'duration'">
+          <div class="settings-duration">
             <input
               id="transition-duration-slider"
-              class="transition-duration-setting__slider"
+              class="settings-duration__slider"
               type="range"
               :min="TRANSITION_DURATION_LIMITS.min"
               :max="TRANSITION_DURATION_LIMITS.max"
               :step="TRANSITION_DURATION_LIMITS.step"
               :value="theme.state.transitionDuration"
               :aria-valuetext="`${theme.state.transitionDuration} 毫秒`"
-              aria-describedby="transition-duration-description"
+              aria-label="动画时长"
               @input="theme.setTransitionDuration($event.target.value)"
             />
-            <label class="transition-duration-setting__input">
+            <label class="settings-duration__input">
               <input
                 type="number"
                 inputmode="numeric"
@@ -184,92 +123,81 @@
                 :step="TRANSITION_DURATION_LIMITS.step"
                 :value="theme.state.transitionDuration"
                 aria-label="过渡动画时间（毫秒）"
-                @change="theme.setTransitionDuration($event.target.value)"
+                @change="updateTransitionDuration"
               />
               <span>毫秒</span>
             </label>
-            <div class="transition-duration-setting__hint">
-              <small>{{ theme.state.reducedMotion ? '减少动效已开启，动画将直接完成。' : '0 毫秒为立即切换，最大 2000 毫秒。' }}</small>
-              <button type="button" @click="theme.setTransitionDuration(SETTINGS_DEFAULTS.theme.transitionDuration)">恢复默认</button>
-            </div>
           </div>
-        </div>
+          <button class="settings-reset" type="button" @click="theme.setTransitionDuration(SETTINGS_DEFAULTS.theme.transitionDuration)">恢复默认</button>
+        </template>
 
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <Gauge :size="22" />
-            <div>
-              <h2>减少动效</h2>
-              <p>关闭主题切换、页面切换和播放器弹层动画，降低低端设备的渲染压力。</p>
-            </div>
+        <template v-else-if="activeSetting === 'vip'">
+          <div class="settings-vip-status" role="status">
+            <span>当前权益</span>
+            <strong>{{ vipStatusText }}</strong>
+            <span v-if="vipExpireText">{{ vipExpireText }}</span>
           </div>
-
-          <label
-            class="motion-toggle"
-            :class="{ active: theme.state.reducedMotion }"
-          >
-            <input
-              type="checkbox"
-              :checked="theme.state.reducedMotion"
-              @change="theme.setReducedMotion($event.target.checked)"
-            />
-            <span class="motion-toggle__switch" aria-hidden="true" />
-            <span class="motion-toggle__text">
-              <strong>低动效模式</strong>
-              <small>仍保留布局变化和功能状态，只移除非必要动画。</small>
-            </span>
-          </label>
-        </div>
-
-        <div class="setting-block">
-          <div class="setting-block__head">
-            <Gift :size="22" />
-            <div>
-              <h2>概念版 VIP</h2>
-              <p>领取一天 VIP 后自动升级，并同步当前权益状态。</p>
-            </div>
-          </div>
-
-          <div class="vip-claim-panel">
-            <div class="vip-status-line">
-              <span
-                class="vip-status-dot"
-                :class="{ active: svipActive }"
-              />
-              <strong>{{ vipStatusText }}</strong>
-            </div>
-
-            <button
-              class="vip-claim-button"
-              type="button"
-              :class="{ 'is-active': svipActive }"
-              :disabled="vipActionDisabled"
-              @click="handleVipClaimClick"
-            >
-              <Gift :size="18" />
-              <span>{{ vipActionText }}</span>
-            </button>
-
-            <p v-if="vipExpireText" class="vip-claim-note">{{ vipExpireText }}</p>
-          </div>
-        </div>
+        </template>
       </div>
-    </section>
+
+      <footer v-if="['color', 'duration', 'vip'].includes(activeSetting)" class="settings-dialog__footer">
+        <button v-if="activeSetting === 'vip'" class="settings-dialog__action" type="button" :disabled="vipActionDisabled" @click="handleVipClaimClick">{{ vipActionText }}</button>
+        <button v-else class="settings-dialog__action" type="button" @click="activeSetting = null">完成</button>
+      </footer>
+    </MobileDrawer>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useMessage } from 'naive-ui'
-import { ArrowUpFromLine, Gauge, Gift, ListMusic, Moon, Paintbrush, Palette, Sun, Timer, Wand2 } from 'lucide-vue-next'
+import { ChevronRight } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/auth'
 import { useThemeStore } from '../stores/theme'
 import { SETTINGS_DEFAULTS, TRANSITION_DURATION_LIMITS } from '../config/app'
+import MobileDrawer from '../components/MobileDrawer.vue'
 import '../styles/settings.css'
 
 const auth = useAuthStore()
 const theme = useThemeStore()
 const message = useMessage()
+const activeSetting = ref(null)
+const currentColorLabel = computed(() => theme.colors.find(color => isSelectedColor(color.value))?.label || '自定义')
+const animationSettings = computed(() => [
+  { id: 'theme-transition', label: '主题切换动效', value: theme.state.transition, options: theme.effects, update: theme.setTransition },
+  { id: 'queue-transition', label: '播放列表动效', value: theme.state.queueTransition, options: theme.queueEffects, update: theme.setQueueTransition },
+  { id: 'player-transition', label: '大播放器动效', value: theme.state.fullPlayerTransition, options: theme.fullPlayerEffects, update: theme.setFullPlayerTransition }
+])
+const choiceSettings = computed(() => [
+  { id: 'theme', label: '主题模式', value: theme.state.mode, options: [{ value: 'dark', label: '深色主题' }, { value: 'light', label: '浅色主题' }], update: theme.setTheme },
+  ...animationSettings.value
+])
+const activeChoice = computed(() => choiceSettings.value.find(setting => setting.id === activeSetting.value))
+const dialogTitle = computed(() => activeChoice.value?.label || { color: '主题色', duration: '动画时长', vip: '概念版 VIP' }[activeSetting.value] || '设置')
+
+
+function selectedLabel(setting) {
+  return setting.options.find(option => option.value === setting.value)?.label || ''
+}
+
+function selectChoice(value) {
+  activeChoice.value?.update(value)
+  activeSetting.value = null
+}
+
+function selectColor(value) {
+  theme.setThemeColor(value)
+  activeSetting.value = null
+}
+
+function updateTransitionDuration(event) {
+  theme.setTransitionDuration(event.target.value)
+  event.target.value = String(theme.state.transitionDuration)
+}
+
+function isSelectedColor(value) {
+  return theme.state.primaryColor.toLowerCase() === value.toLowerCase()
+}
 
 const vipActionDisabled = computed(() => auth.state.vip.loading || auth.state.vip.claiming || svipActive.value)
 const vipActionText = computed(() => {
@@ -338,6 +266,7 @@ onMounted(() => {
 
 async function handleVipClaimClick() {
   if (!auth.state.isLoggedIn || auth.isGuest.value) {
+    activeSetting.value = null
     auth.openLoginModal()
     message.info('请先登录酷狗账号')
     return

@@ -265,8 +265,8 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-filter-panel button {
   min-width: max-content;
-  min-height: 32px;
-  height: 32px;
+  min-height: 28px;
+  height: 28px;
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
@@ -277,8 +277,8 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist
 }
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-filter-panel button.active {
-  color: #15391f;
-  background: #69e88e;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
   font-weight: 600;
 }
 
@@ -323,8 +323,8 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .artist-initial-i
 }
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .artist-initial-index button.active {
-  color: #15391f;
-  background: #69e88e;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
   font-weight: 650;
 }
 
@@ -395,6 +395,10 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover :is(.pl
   grid-template-columns: repeat(var(--pages-card-columns), minmax(0, 1fr));
   align-items: start;
   gap: 24px var(--pages-card-gap);
+}
+
+html[data-layout='mobile-2d'] .discover .artist-grid.artist-grid--real {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover :is(.playlist-card, .album-card, .artist-rank-row, .album-rank-row, .mv-card, .radio-card) {
@@ -614,6 +618,7 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .recomm
 }
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .recommend-page :is(.playlist-card, .radio-card, .media-grid--recommend > *) {
+  gap: 6px;
   scroll-snap-align: start;
 }
 
@@ -1513,162 +1518,16 @@ html[data-layout='mobile-2d'] .mv-view .mv-watch__stage:fullscreen .mv-watch__co
 html[data-layout='mobile-2d'] .mv-view .mv-watch__stage:fullscreen .mv-watch__controls :is(.mv-video-icon, .mv-video-pill) { color: #fff; }
 html[data-layout='mobile-2d'] .mv-view .mv-watch__stage:fullscreen .mv-watch__time { color: rgba(255, 255, 255, 0.8); }
 
-/* Settings: compact grouped surfaces, a clear selected tint/check, not outlines. */
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .settings-header { margin-bottom: 24px; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .settings-kicker { margin-bottom: 8px; font-size: 12px; font-weight: 500; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .settings-header p { margin-top: 8px; color: var(--pages-muted); font-size: 13px; }
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .settings-panel {
-  gap: 16px;
-  border: 0;
+/* Settings keeps the reference's flat list rhythm instead of page-card chrome. */
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .app-shell .view.settings-view {
+  padding-inline: 16px;
+  padding-top: 12px;
+  background: var(--settings-page-bg);
 }
 
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .setting-block {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-  border: 0;
-  border-radius: var(--pages-radius);
-  background: var(--pages-surface);
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .setting-block__head {
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 12px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .setting-block__head > svg {
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  color: var(--pages-muted);
-  background: transparent;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .setting-block__head h2 { font-size: 17px; font-weight: 650; line-height: 24px; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .setting-block__head p { margin-top: 4px; color: var(--pages-muted); font-size: 12px; line-height: 1.5; }
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice, .effect-list) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .color-choice {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice button, .color-choice button, .effect-list button, .motion-toggle, .custom-color) {
-  min-width: 0;
-  min-height: 56px;
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
-  color: var(--pages-text);
-  background: var(--pages-surface-soft);
-  box-shadow: none;
-  overflow-wrap: anywhere;
-  touch-action: manipulation;
-  transform: none;
-  transition: color 140ms var(--pages-ease), background-color 140ms var(--pages-ease);
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .theme-choice button {
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 12px 10px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .theme-choice button > svg {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  color: var(--pages-muted);
-  background: transparent;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice button.active, .color-choice button.active, .effect-list button.active) {
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice button.active, .color-choice button.active, .effect-list button.active)::after {
-  top: 6px;
-  right: 6px;
-  width: 10px;
-  height: 6px;
-  border-right: 2px solid var(--accent);
-  border-bottom: 2px solid var(--accent);
-  border-radius: 0;
-  background: transparent;
-  transform: rotate(45deg);
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .theme-choice button.active > svg { color: var(--accent); }
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice strong, .color-choice strong, .effect-list strong, .motion-toggle__text strong) {
-  color: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice small, .color-choice small, .effect-list small, .motion-toggle__text small) {
-  margin-top: 2px;
-  color: var(--pages-muted);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .color-choice button {
-  grid-template-columns: 20px minmax(0, 1fr);
-  column-gap: 6px;
-  padding: 10px 8px;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .color-swatch {
-  width: 20px;
-  height: 20px;
-  border: 0;
-  box-shadow: 0 0 0 1px var(--pages-border) inset;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .custom-color { grid-column: 1 / -1; gap: 12px; padding: 6px 12px; font-size: 14px; font-weight: 500; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .custom-color input { width: 44px; height: 44px; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .effect-list button { padding: 12px; }
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle { flex-direction: row-reverse; justify-content: space-between; gap: 12px; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle__text { flex: 1; }
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle__switch {
-  width: 48px;
-  height: 28px;
-  border: 0;
-  background: color-mix(in srgb, var(--pages-muted) 30%, var(--pages-surface-soft));
-  transition: background-color 160ms var(--pages-ease);
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle__switch::after {
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  transition: transform 240ms var(--pages-enter);
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle.active .motion-toggle__switch { background: var(--accent); }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle.active .motion-toggle__switch::after { background: #fff; transform: translateX(20px); }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .motion-toggle:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .vip-claim-panel { gap: 12px; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .vip-status-line { font-size: 13px; font-weight: 500; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view .vip-claim-button.is-active { color: var(--pages-muted); background: var(--pages-surface-soft); }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .app-shell .view.settings-view .settings-group__title { font-size: 14px; font-weight: 400; line-height: 1.5; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .app-shell .view.settings-view .settings-item { font-size: 16px; font-weight: 400; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .app-shell .view.settings-view :is(.settings-group__note, .settings-footer) { font-size: 12px; }
 
 /* Teleported dialogs are scoped from html, not from the page that opened them. */
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.login-modal.n-card, .comment-modal.n-card, .feature-modal.n-card) {
@@ -1924,7 +1783,6 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .pl
 
   html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover :is(.playlist-play-button, .region-chart-card__play, .chart-summary-card__play):hover:not(:disabled) { color: #fff; background: var(--accent); transform: none; }
 
-  html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .settings-view :is(.theme-choice button, .color-choice button, .effect-list button):hover:not(.active) { background: color-mix(in srgb, var(--pages-text) 4%, var(--pages-surface-soft)); transform: none; }
 }
 
 @media (hover: none) {
@@ -1934,7 +1792,6 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .pl
 @media (max-width: 359px) {
   html[data-layout='mobile-2d'] { --pages-inline: var(--mobile-inline, 16px); --pages-card-gap: 12px; --mv-grid-column-gap: 12px; }
   html[data-layout='mobile-2d'] .discover .chart-summary-card { --chart-cover-size: 96px; }
-  html[data-layout='mobile-2d'] .settings-view .color-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html[data-layout='mobile-2d'] .podcast-view :is(.podcast-spotlight, .podcast-skeleton-spotlight) { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; }
 }
 
@@ -1945,7 +1802,6 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .pl
 html[data-layout='compact-2d'] :is(.playlist-hero, .album-hero, .artist-detail-hero, .podcast-detail-view .podcast-detail-hero, .playlist-detail-skeleton__hero, .artist-detail-skeleton__hero, .podcast-detail-skeleton__hero) { grid-template-columns: 176px minmax(0, 1fr); gap: 24px; }
 html[data-layout='compact-2d'] :is(.playlist-cover, .album-cover, .artist-detail-cover, .podcast-detail-view .podcast-detail-cover, .playlist-detail-skeleton__cover, .artist-detail-skeleton__cover, .podcast-detail-skeleton__cover) { width: 176px; }
 html[data-layout='compact-2d'] :is(.playlist-hero h1, .album-hero h1, .artist-detail-hero h1, .podcast-detail-content h1, .settings-header h1) { font-size: 28px; }
-html[data-layout='compact-2d'] .settings-view .setting-block { grid-template-columns: minmax(176px, 0.36fr) minmax(0, 1fr); gap: 24px; padding: 20px; }
 
 @media (min-width: 960px) {
   html[data-layout='compact-2d'] { --pages-card-columns: 4; --pages-shelf-columns: 4.15; --mv-grid-columns: 4; }
@@ -1979,8 +1835,9 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d'])[data-reduced-moti
 }
 /* Keep recommendation shelves on the same mobile spacing rhythm. */
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .recommend-page {
-  --recommend-section-gap: 24px;
-  --recommend-section-content-gap: 12px;
+  --pages-card-gap: 12px;
+  --recommend-section-gap: 20px;
+  --recommend-section-content-gap: 8px;
 }
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .recommend-page > :is(.hero, .skeleton-hero) {

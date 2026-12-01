@@ -5,6 +5,8 @@ html[data-layout='mobile-2d'] .app-shell--playlist-detail {
   --mobile-nav-height: 0px;
   --playlist-header-height: calc(var(--mobile-header-height) + var(--mobile-top-inset));
   --playlist-hero-lift: 64px;
+  --playlist-artwork-height: calc(clamp(260px, 78vw, 440px) - var(--playlist-hero-lift) + var(--mobile-top-inset));
+  --playlist-hero-muted: color-mix(in srgb, var(--mobile-text) 72%, var(--mobile-bg));
 }
 
 html[data-layout='mobile-2d'] .app-shell--playlist-detail .topbar.topbar--playlist {
@@ -80,7 +82,12 @@ html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .play
   aspect-ratio: auto;
   border-radius: 0;
   box-shadow: none;
-  mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, .88) 40%, rgba(0, 0, 0, .12) 76%, transparent 92%);
+  mask-image: linear-gradient(180deg,
+    #000 0,
+    #000 calc(var(--playlist-artwork-height) * .45),
+    rgba(0, 0, 0, .72) calc(var(--playlist-artwork-height) * .7),
+    rgba(0, 0, 0, .12) var(--playlist-artwork-height),
+    transparent calc(var(--playlist-artwork-height) + 56px));
 }
 
 html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .playlist-cover__image {
@@ -92,14 +99,14 @@ html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .play
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: calc(clamp(260px, 78vw, 440px) - var(--playlist-hero-lift) + var(--mobile-top-inset)) var(--mobile-inline) 20px;
+  padding: var(--playlist-artwork-height) var(--mobile-inline) 20px;
   border: 0;
 }
 
 html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .playlist-hero .playlist-title {
   order: 0;
   overflow: hidden;
-  color: color-mix(in srgb, var(--accent) 65%, var(--mobile-text));
+  color: var(--mobile-text);
   font-size: clamp(22px, 5.8vw, 30px);
   font-weight: 500;
   line-height: 1.5;
@@ -134,7 +141,7 @@ html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .play
 html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .playlist-meta > .playlist-meta__updated,
 html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .playlist-meta > .playlist-meta__tags {
   flex-basis: 100%;
-  color: var(--mobile-muted);
+  color: var(--playlist-hero-muted);
   font-size: var(--type-meta);
   line-height: 1.5;
 }
@@ -159,7 +166,7 @@ html[data-layout='mobile-2d'] .app-shell--playlist-detail .playlist-detail .play
   flex: 1;
   margin: 0;
   overflow: hidden;
-  color: var(--mobile-muted);
+  color: var(--playlist-hero-muted);
   font-size: var(--type-body);
   line-height: 1.7;
   text-overflow: ellipsis;

@@ -5,6 +5,8 @@
     :class="{
       'topbar--search-page': isMobileSearchPage,
       'topbar--detail': isMobileDetail,
+      'topbar--settings': isMobile && route.name === 'settings',
+      'topbar--library': isMobile && route.name === 'library',
       'topbar--playlist': isMobilePlaylist,
       'topbar--playlist-title-visible': isMobilePlaylist && currentPlaylistHeader.visible,
       'topbar--playlist-collapsed': isMobilePlaylist && currentPlaylistHeader.collapsed,
@@ -18,12 +20,12 @@
       <h1 v-else>{{ isMobileDetail ? mobilePageTitle : '澜音' }}</h1>
     </div>
     <div v-if="!isMobileSearchPage" class="history-actions">
-      <button type="button" title="后退" aria-label="后退" @click="back ? back() : router.back()"><ChevronLeft :size="20" /></button>
+      <button type="button" title="后退" aria-label="后退" @click="back ? back() : router.back()"><ArrowLeft v-if="isMobile && route.name === 'settings'" :size="24" /><ChevronLeft v-else :size="20" /></button>
       <button type="button" title="前进" aria-label="前进" @click="router.forward()"><ChevronRight :size="20" /></button>
     </div>
 
     <div
-      v-if="!isMobilePlaylist"
+      v-if="!isMobilePlaylist && !(isMobile && route.name === 'settings')"
       ref="searchWrap"
       class="top-search"
       :class="{ 'top-search--open': !isMobile && searchExpanded }"
@@ -56,7 +58,7 @@
 
       <Transition name="search-panel" :css="!isMobile" @after-leave="handleSearchPanelAfterLeave">
         <div v-if="isMobileSearchPage || searchPanelVisible" class="search-panel" @pointerdown="handlePanelPointerDown">
-        <section v-if="!trimmedKeyword && !searchedKeyword" class="search-section">
+        <section v-if="!trimmedKeyword && !searchedKeyword" class="search-section search-section--default">
           <div v-if="searchHistory.length" class="search-history-block">
             <header class="search-section__head search-section__head--controls">
               <strong>历史搜索</strong>
@@ -184,6 +186,8 @@
               :key="`song-${item.id}`"
               :track="item"
               compact
+              :queue-layout="isMobileSearchPage"
+              :show-play-icon="!isMobileSearchPage"
               @play="handleSearchSongPlay"
             />
           </div>
@@ -218,7 +222,7 @@
         </div>
     </div>
 
-    <EnvironmentSwitch v-if="props.showEnvironmentSwitch && !isMobileSearchPage && !isMobileDetail" :icon-only="isMobile" />
+    <EnvironmentSwitch v-if="props.showEnvironmentSwitch && !isMobileSearchPage && !isMobileDetail && !(isMobile && route.name === 'library')" :icon-only="isMobile" />
     <div
       class="topbar__spacer"
       :class="{ 'topbar__spacer--search-active': searchExpanded }"
@@ -243,8 +247,8 @@
       <Sun v-if="theme.state.mode === 'dark'" :size="18" />
       <Moon v-else :size="18" />
     </button>
-    <router-link class="icon-button" to="/settings" title="设置" aria-label="设置">
-      <Settings :size="18" />
+    <router-link v-if="!isMobile || route.name === 'library'" class="icon-button topbar-mobile-settings" to="/settings" title="设置" aria-label="设置">
+      <Settings :size="isMobile ? 22 : 18" />
     </router-link>
     <WindowControls class="topbar__window-controls" />
 
@@ -302,6 +306,7 @@
 import { computed, defineComponent, h, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Disc3,

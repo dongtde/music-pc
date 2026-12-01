@@ -114,7 +114,8 @@
       {{ track.album }}
     </RouterLink>
     <span v-else class="song-list-row__album">{{ track.album }}</span>
-    <span class="song-list-row__time">{{ track.time }}</span>
+    <span v-if="$slots.actions" class="song-list-row__actions"><slot name="actions" /></span>
+    <span v-else class="song-list-row__time">{{ track.time }}</span>
   </div>
 </template>
 
@@ -383,6 +384,7 @@ function normalizeRouteId(value) {
 </script>
 
 <style scoped>
+.song-list-row__actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .song-list-row {
   position: relative;
   display: grid;

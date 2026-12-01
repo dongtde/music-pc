@@ -1,0 +1,114 @@
+/* The approved personal-library design is limited to the phone layout. */
+html[data-layout='mobile-2d'] .app-shell .view.library-view {
+  padding-top: 7px;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 0;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile h1 {
+  gap: 9px;
+  font-size: var(--type-section, 20px);
+  font-weight: 700;
+  letter-spacing: -.5px;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile h1 small {
+  font-size: var(--type-meta, 11px);
+  font-weight: 400;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-actions {
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action {
+  height: 36px;
+  gap: 5px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--mobile-text-soft);
+  background: var(--mobile-surface);
+  font-size: var(--type-meta, 11px);
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action--primary {
+  padding-inline: 4px 0;
+  color: var(--accent);
+  background: transparent;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action--primary:hover {
+  color: var(--accent-hover);
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action--primary svg {
+  width: 14px;
+  height: 14px;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile:has(.library-action:not(.library-action--primary)) .library-actions {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-table {
+  margin-top: 10px;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .song-list-row {
+  grid-template-columns: minmax(0, 1fr) 66px;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .song-list-row .song-list-row__title strong {
+  font-weight: 600;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view :is(.library-track-like, .library-track-more) {
+  display: grid;
+  width: 32px;
+  height: 40px;
+  flex: 0 0 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--mobile-muted) 65%, var(--mobile-bg));
+  background: transparent;
+  cursor: pointer;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-track-like.is-liked {
+  color: color-mix(in srgb, var(--accent) 78%, var(--mobile-muted));
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view :is(.library-track-like, .library-track-more):hover {
+  background: var(--mobile-surface-soft);
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-track-like:disabled {
+  cursor: default;
+  opacity: .45;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-empty {
+  min-height: 180px;
+  padding: 28px 16px;
+  gap: 12px;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-empty strong {
+  font-size: var(--type-body, 13px);
+  font-weight: 500;
+}
