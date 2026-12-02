@@ -1,14 +1,20 @@
 <template>
   <div ref="discoverScroller" class="view discover" @scroll.passive="handleDiscoverScroll">
-    <nav class="tabs" aria-label="发现音乐分类">
+    <nav ref="tabNavigation" class="tabs" aria-label="发现音乐分类">
       <router-link
         v-for="tab in displayTabs"
         :key="tab.value"
         :to="`/discover/${tab.value}`"
         :class="{ active: activeTab === tab.value }"
       >
-        {{ tab.label }}
+        <span class="discover-tabs__label">{{ tab.label }}</span>
       </router-link>
+      <span
+        v-if="tabIndicatorStyle"
+        class="discover-tabs__indicator"
+        :style="tabIndicatorStyle"
+        aria-hidden="true"
+      />
     </nav>
 
     <KeepAlive>
@@ -18,7 +24,7 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { discoverTabs } from '../data/music'
 import '../styles/discover.css'
@@ -29,6 +35,9 @@ const route = useRoute()
 let discoverTabPrefetchCancel = null
 const emit = defineEmits(['discover-scroll-state'])
 const discoverScroller = ref(null)
+const tabNavigation = ref(null)
+const tabIndicatorStyle = ref(null)
+let tabNavigationObserver = null
 let previousScrollTop = 0
 let scrollDirection = 0
 let scrollDirectionDistance = 0
@@ -70,6 +79,22 @@ const activeTab = computed(() => {
 })
 
 const activeTabComponent = computed(() => tabComponents[activeTab.value])
+
+watch(activeTab, updateTabIndicator, { flush: 'post' })
+
+function updateTabIndicator() {
+  const navigation = tabNavigation.value
+  const label = navigation?.querySelector('a.active .discover-tabs__label')
+  if (!label || !navigation.clientWidth) return
+
+  const navigationBounds = navigation.getBoundingClientRect()
+  const labelBounds = label.getBoundingClientRect()
+  const left = labelBounds.left - navigationBounds.left + navigation.scrollLeft + labelBounds.width / 2 - 10
+  const top = labelBounds.bottom - navigationBounds.top + 4
+  tabIndicatorStyle.value = {
+    transform: `translate3d(${left}px, ${top}px, 0)`
+  }
+}
 
 function handleDiscoverScroll(event) {
   const scroller = event.currentTarget
@@ -117,9 +142,17 @@ function setDiscoverHeaderHidden(hidden) {
 onMounted(() => {
   resetDiscoverScrollState()
   scheduleDiscoverTabPrefetch()
+  updateTabIndicator()
+  if (typeof ResizeObserver !== 'undefined') {
+    tabNavigationObserver = new ResizeObserver(updateTabIndicator)
+    tabNavigationObserver.observe(tabNavigation.value)
+  }
 })
 
-onActivated(resetDiscoverScrollState)
+onActivated(() => {
+  resetDiscoverScrollState()
+  updateTabIndicator()
+})
 onDeactivated(() => setDiscoverHeaderHidden(false))
 
 function resetDiscoverScrollState() {
@@ -132,6 +165,7 @@ function resetDiscoverScrollState() {
 onBeforeUnmount(() => {
   setDiscoverHeaderHidden(false)
   discoverTabPrefetchCancel?.()
+  tabNavigationObserver?.disconnect()
   discoverTabPrefetchCancel = null
 })
 

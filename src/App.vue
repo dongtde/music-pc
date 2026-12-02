@@ -9,6 +9,7 @@
           'theme-is-switching': theme.state.animating,
           'app-shell--layout-switching': isLayoutSwitching,
           'app-shell--immersive': isImmersiveRoute,
+          'app-shell--discover': pageRoute.name === 'discover',
           'app-shell--discover-header-hidden': pageRoute.name === 'discover' && isDiscoverHeaderHidden,
           'app-shell--desktop': isDesktopApp,
           'app-shell--world': isWorld,
