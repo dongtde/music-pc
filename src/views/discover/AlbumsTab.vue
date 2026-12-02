@@ -103,6 +103,7 @@
               <span class="album-card__play"><Play :size="20" fill="currentColor" /></span>
             </div>
             <strong>{{ album.title }}</strong>
+            <small class="album-card__artist">{{ album.artist }}</small>
           </router-link>
           <article
             v-for="item in loadingMore ? ALBUM_LOAD_MORE_SKELETON_COUNT : 0"

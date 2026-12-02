@@ -6,7 +6,8 @@
       'mobile-navigation--expanded': expanded,
       'mobile-navigation--route-hidden': routeHidden,
     }"
-    :inert="routeHidden"
+    :inert="routeHidden || covered"
+    :aria-hidden="covered || undefined"
     @keydown.esc="expanded = false"
   >
     <button
@@ -26,19 +27,25 @@
         id="mobile-main-navigation"
         class="mobile-tabbar"
         aria-label="主导航"
-        :inert="collapsible && !expanded"
+        :inert="covered || (collapsible && !expanded)"
       >
         <RouterLink
           v-for="tab in tabs"
           :key="tab.id"
           :to="tab.to"
-          class="mobile-tabbar__item"
-          :class="{ 'is-active': activeTab === tab.id }"
-          :aria-current="activeTab === tab.id ? 'page' : undefined"
-          @click="expanded = false"
+          custom
+          v-slot="{ href, navigate }"
         >
-          <component :is="tab.icon" :size="23" :stroke-width="activeTab === tab.id ? 2.5 : 1.75" />
-          <span>{{ tab.label }}</span>
+          <a
+            :href="href"
+            class="mobile-tabbar__item"
+            :class="{ 'is-active': activeTab === tab.id }"
+            :aria-current="activeTab === tab.id ? 'page' : undefined"
+            @click="selectTab($event, tab, navigate)"
+          >
+            <component :is="tab.icon" :size="23" :stroke-width="activeTab === tab.id ? 2.5 : 1.75" />
+            <span>{{ tab.label }}</span>
+          </a>
         </RouterLink>
       </nav>
     </Transition>
@@ -48,20 +55,22 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ChevronUp, Compass, House, RadioTower, UserRound, Video } from 'lucide-vue-next'
+import { ChevronUp, Compass, Headphones, RadioTower, UserRound, Video } from 'lucide-vue-next'
 
 const props = defineProps({
   collapsible: { type: Boolean, default: false },
   routeHidden: { type: Boolean, default: false },
+  covered: { type: Boolean, default: false },
 })
+const emit = defineEmits(['listen'])
 const expanded = ref(false)
 const route = useRoute()
 const tabs = [
-  { id: 'home', label: '首页', to: '/home', icon: House },
+  { id: 'listen', label: '随听', to: '/player', icon: Headphones },
   { id: 'discover', label: '发现', to: '/discover/recommend', icon: Compass },
   { id: 'podcast', label: '电台', to: '/podcast', icon: RadioTower },
   { id: 'video', label: '视频', to: '/mv', icon: Video },
-  { id: 'library', label: '我的', to: '/library/liked', icon: UserRound }
+  { id: 'library', label: '我的', to: '/library', icon: UserRound }
 ]
 const activeTab = ref('discover')
 
@@ -70,12 +79,22 @@ watch([() => props.collapsible, () => route.fullPath], () => {
 })
 
 watch(() => route.path, (path) => {
-  if (path === '/home' || path === '/') activeTab.value = 'home'
+  if (path === '/player') activeTab.value = 'listen'
   else if (path.startsWith('/discover')) activeTab.value = 'discover'
   else if (path.startsWith('/podcast')) activeTab.value = 'podcast'
   else if (/^\/(mv|video|kugou-mv)(\/|$)/.test(path)) activeTab.value = 'video'
   else if (/^\/(library|settings|friends)(\/|$)/.test(path)) activeTab.value = 'library'
 }, { immediate: true })
+function selectTab(event, tab, navigate) {
+  expanded.value = false
+  if (tab.id === 'listen' && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+    event.preventDefault()
+    emit('listen')
+    return
+  }
+  navigate(event)
+}
+
 defineExpose({ openNavigation: () => { expanded.value = true } })
 </script>
 

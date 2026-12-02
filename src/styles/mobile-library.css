@@ -1,68 +1,111 @@
-/* The approved personal-library design is limited to the phone layout. */
+/* Phone list pages opened from 我的 (/library/liked|recent|local).
+   The 我的 hub itself is LibraryHomeView.vue; desktop keeps library.css. */
 html[data-layout='mobile-2d'] .app-shell .view.library-view {
-  padding-top: 7px;
+  padding-top: 4px;
 }
 
 html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile {
   display: flex;
+  min-height: 56px;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
   margin-top: 0;
 }
 
-html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile h1 {
-  gap: 9px;
-  font-size: var(--type-section, 20px);
-  font-weight: 700;
-  letter-spacing: -.5px;
+html[data-layout='mobile-2d'] .app-shell .library-view .library-head--bare {
+  display: none;
 }
 
-html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile h1 small {
-  font-size: var(--type-meta, 11px);
-  font-weight: 400;
+html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 0;
+  border: 0;
+  color: var(--mobile-text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all__icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 6px 14px rgba(var(--accent-rgb), 0.28);
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all__icon svg { margin-left: 2px; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all:active .library-play-all__icon { transform: scale(0.92); }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all__label { font-size: 16px; font-weight: 650; white-space: nowrap; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all small { color: var(--mobile-muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 html[data-layout='mobile-2d'] .app-shell .library-view .library-actions {
+  display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  margin-left: auto;
 }
 
 html[data-layout='mobile-2d'] .app-shell .library-view .library-action {
-  height: 36px;
+  position: relative;
+  height: 34px;
   gap: 5px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--mobile-border);
+  border-radius: 999px;
   color: var(--mobile-text-soft);
   background: var(--mobile-surface);
-  font-size: var(--type-meta, 11px);
+  font-size: 12px;
+  font-weight: 550;
+  touch-action: manipulation;
 }
 
-html[data-layout='mobile-2d'] .app-shell .library-view .library-action--primary {
-  padding-inline: 4px 0;
-  color: var(--accent);
-  background: transparent;
+/* Keeps a 44px touch target around the 34px pill. */
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action::after { position: absolute; inset: -5px 0; content: ''; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action svg { width: 15px; height: 15px; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-action:hover { border-color: var(--mobile-border); color: var(--mobile-text); background: var(--mobile-surface); }
+
+/* The liked page points at the account's KuGou 我喜欢 playlist. */
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 10px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--mobile-border);
+  border-radius: 16px;
+  color: var(--mobile-text);
+  background: var(--mobile-surface);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-html[data-layout='mobile-2d'] .app-shell .library-view .library-action--primary:hover {
-  color: var(--accent-hover);
-}
-
-html[data-layout='mobile-2d'] .app-shell .library-view .library-action--primary svg {
-  width: 14px;
-  height: 14px;
-}
-
-html[data-layout='mobile-2d'] .app-shell .library-view .library-head--mobile:has(.library-action:not(.library-action--primary)) .library-actions {
-  width: 100%;
-  justify-content: flex-start;
-}
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist:active { background: var(--mobile-surface-soft); }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist__cover { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 58%, #fff), var(--accent)); }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist__text { display: grid; min-width: 0; gap: 2px; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist__text :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist__text strong { font-size: 14px; font-weight: 600; line-height: 1.4; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist__text small { color: var(--mobile-muted); font-size: 12px; line-height: 1.4; }
+html[data-layout='mobile-2d'] .app-shell .library-view .library-account-playlist > svg { color: var(--mobile-muted); opacity: 0.6; }
 
 html[data-layout='mobile-2d'] .app-shell .library-view .library-table {
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 html[data-layout='mobile-2d'] .app-shell .library-view .song-list-row {
@@ -99,16 +142,57 @@ html[data-layout='mobile-2d'] .app-shell .library-view :is(.library-track-like, 
 
 html[data-layout='mobile-2d'] .app-shell .library-view .library-track-like:disabled {
   cursor: default;
-  opacity: .45;
+  opacity: 0.45;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view :is(.library-play-all, .library-action, .library-account-playlist, .library-empty__link):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 html[data-layout='mobile-2d'] .app-shell .library-view .library-empty {
-  min-height: 180px;
-  padding: 28px 16px;
+  min-height: 300px;
+  padding: 40px 16px;
   gap: 12px;
 }
 
+html[data-layout='mobile-2d'] .app-shell .library-view .library-empty > svg {
+  width: 72px;
+  height: 72px;
+  padding: 19px;
+  border-radius: 24px;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
 html[data-layout='mobile-2d'] .app-shell .library-view .library-empty strong {
-  font-size: var(--type-body, 13px);
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-empty p {
+  max-width: 17em;
+  color: var(--mobile-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+html[data-layout='mobile-2d'] .app-shell .library-view .library-empty :is(button, .library-empty__link) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout='mobile-2d'] .app-shell .library-view .library-play-all__icon { transition: none; }
 }

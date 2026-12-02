@@ -24,7 +24,7 @@
       try { savedWorld = localStorage.getItem('lanyin.environment') === '3d'; } catch {}
       const isWorld = /^\/space\/?$/i.test(path) || (savedWorld && !path.startsWith('/desktop-lyrics'));
 
-      document.documentElement.dataset.bootRoute = isWorld ? 'world' : isHomePath ? 'home' : 'other';
+      document.documentElement.dataset.bootRoute = isWorld ? 'world' : isHomePath && window.innerWidth > 767 ? 'home' : 'other';
       if (isWorld) document.documentElement.dataset.environment = '3d';
       document.documentElement.dataset.layout = path.startsWith('/desktop-lyrics') ? 'desktop-lyrics' : isWorld ? 'world' : window.innerWidth <= 767 ? 'mobile-2d' : window.innerWidth <= 1099 ? 'compact-2d' : 'desktop-2d';
     })();

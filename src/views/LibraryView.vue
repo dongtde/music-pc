@@ -1,16 +1,27 @@
 <template>
   <div ref="pageRoot" class="view library-view" @scroll.passive="scheduleLibraryRangeUpdate">
-    <MobileLibraryHeader v-if="isMobileLibrary" @layout-change="scheduleLibraryRangeUpdate" />
-    <section class="library-head" :class="{ 'library-head--mobile': isMobileLibrary }">
-      <div>
-        <span v-if="!isMobileLibrary" class="library-kicker">{{ activeMeta.kicker }}</span>
-        <h1>{{ activeMeta.title }}<small v-if="isMobileLibrary">{{ tracks.length }} 首</small></h1>
-        <p v-if="!isMobileLibrary">{{ activeMeta.description }}</p>
+    <section
+      class="library-head"
+      :class="{
+        'library-head--mobile': isMobileLibrary,
+        'library-head--bare': isMobileLibrary && !tracks.length && !showLibraryActions
+      }"
+    >
+      <div v-if="!isMobileLibrary">
+        <span class="library-kicker">{{ activeMeta.kicker }}</span>
+        <h1>{{ activeMeta.title }}</h1>
+        <p>{{ activeMeta.description }}</p>
       </div>
+      <!-- The phone top bar shows the page title, so this row leads with playback. -->
+      <button v-else-if="tracks.length" class="library-play-all" type="button" @click="playAllTracks">
+        <span class="library-play-all__icon" aria-hidden="true"><Play :size="15" fill="currentColor" /></span>
+        <span class="library-play-all__label">播放全部</span>
+        <small>{{ tracks.length }} 首</small>
+      </button>
 
       <div v-if="showLibraryActions" class="library-actions">
         <button
-          v-if="isLocalView"
+          v-if="showImportAction"
           class="library-action"
           type="button"
           @click="openLocalPicker"
@@ -49,6 +60,21 @@
         @change="handleLocalFiles"
       />
     </section>
+
+    <RouterLink
+      v-if="accountLikedPlaylist"
+      class="library-account-playlist"
+      :to="`/playlist/${accountLikedPlaylist.id}`"
+      @pointerdown="preparePlaylistCover(accountLikedPlaylist)"
+      @click="preparePlaylistCover(accountLikedPlaylist)"
+    >
+      <span class="library-account-playlist__cover" aria-hidden="true"><Heart :size="20" fill="currentColor" :stroke-width="0" /></span>
+      <span class="library-account-playlist__text">
+        <strong>酷狗账号里的「我喜欢」</strong>
+        <small>{{ accountLikedPlaylist.trackCount || 0 }} 首 · 和这里的本机喜欢分开保存</small>
+      </span>
+      <ChevronRight :size="18" aria-hidden="true" />
+    </RouterLink>
 
     <section v-if="showLibraryStats" class="library-stats" aria-label="资料库统计">
       <article>
@@ -104,18 +130,18 @@
     <section v-else class="library-empty">
       <component :is="activeMeta.icon" :size="42" />
       <strong>{{ activeMeta.emptyTitle }}</strong>
-      <p v-if="!isMobileLibrary">{{ activeMeta.emptyDescription }}</p>
+      <p>{{ emptyDescription }}</p>
       <button v-if="isLocalView" type="button" @click="openLocalPicker">选择音频文件</button>
+      <RouterLink v-else-if="isMobileLibrary" class="library-empty__link" to="/discover/recommend">去发现音乐</RouterLink>
     </section>
   </div>
 </template>
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { CloudDownload, Ellipsis, Heart, History, Play, RotateCw, Upload } from 'lucide-vue-next'
+import { RouterLink, useRoute } from 'vue-router'
+import { ChevronRight, CloudDownload, Ellipsis, Heart, History, Play, RotateCw, Upload } from 'lucide-vue-next'
 import { NDropdown, useMessage } from 'naive-ui'
-import MobileLibraryHeader from '../components/MobileLibraryHeader.vue'
 import SongListRow from '../components/SongListRow.vue'
 import { useQueuePlayback } from '../composables/useQueuePlayback'
 import { useResponsiveLayout } from '../composables/useResponsiveLayout'
@@ -125,6 +151,8 @@ import { useAuthStore } from '../stores/auth'
 import { useEnvironmentStore } from '../stores/environment'
 import { usePlayerStore } from '../stores/player'
 import { getDownloadedSongsData, updateSongLikeStateData } from '../services/netease'
+import { findAccountLikedPlaylist } from '../utils/libraryPlaylists'
+import { preparePlaylistCover } from '../utils/playlistPreview'
 import '../styles/library.css'
 import '../styles/playlist.css'
 import '../styles/mobile-library.css'
@@ -212,10 +240,23 @@ const activeMeta = computed(() => {
   }
 })
 const showDownloadSync = computed(() => isLocalView.value && auth.state.isLoggedIn)
-const showPlayAllAction = computed(() => isMobileLibrary.value || !isLikedView.value)
+// Phones play from the row above the list; desktop keeps its header button.
+const showPlayAllAction = computed(() => !isMobileLibrary.value && !isLikedView.value)
+// An empty phone list offers import from its empty state instead.
+const showImportAction = computed(() => isLocalView.value && (!isMobileLibrary.value || tracks.value.length > 0))
 const showLibraryStats = computed(() => !isMobileLibrary.value && !isLikedView.value)
 const showLibraryActions = computed(
-  () => isLocalView.value || showDownloadSync.value || showPlayAllAction.value
+  () => showImportAction.value || showDownloadSync.value || showPlayAllAction.value
+)
+const accountLikedPlaylist = computed(() =>
+  isMobileLibrary.value && isLikedView.value && auth.state.isLoggedIn && !auth.isGuest.value
+    ? findAccountLikedPlaylist(library.state.createdPlaylists)
+    : null
+)
+const emptyDescription = computed(() =>
+  isMobileLibrary.value && isLocalView.value
+    ? '选择设备里的音频文件，立即加入本地列表。'
+    : activeMeta.value.emptyDescription
 )
 
 const { playAll: playAllTracks, playTrack } = useQueuePlayback({

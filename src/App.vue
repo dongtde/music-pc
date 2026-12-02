@@ -9,7 +9,7 @@
           'theme-is-switching': theme.state.animating,
           'app-shell--layout-switching': isLayoutSwitching,
           'app-shell--immersive': isImmersiveRoute,
-          'app-shell--discover-header-hidden': route.name === 'discover' && isDiscoverHeaderHidden,
+          'app-shell--discover-header-hidden': pageRoute.name === 'discover' && isDiscoverHeaderHidden,
           'app-shell--desktop': isDesktopApp,
           'app-shell--world': isWorld,
           'app-shell--player-expanded': fullPlayerVisible,
@@ -131,19 +131,24 @@
         </Transition>
         <PlayerBar
           :home-player="isMobileHomeMusic"
-          :hidden="isWorld || (isNarrowHome && !isMobileHomeMusic && !mobileDetailActive)"
+          :full-player-route-open="fullPlayerRouteOpen"
+          :hidden="!fullPlayerRouteOpen && (isWorld || (isNarrowHome && !isMobileHomeMusic && !mobileDetailActive))"
           :route-hidden="detailPlayerHidden"
           :detail-cover-style="coverThemeActive ? coverThemeStyle : null"
           @full-player-change="fullPlayerVisible = $event"
+          @open-full-player="openFullPlayerRoute"
+          @close-full-player="closeFullPlayerRoute"
           @home-section-change="homeSection = $event"
           @home-navigation="mobileNavigation?.openNavigation()"
         />
         <MobileTabBar
           ref="mobileNavigation"
           v-if="!isWorld && (isMobile || isNarrowHome) && !isMobileHomeLyrics && !isMobilePlaylist"
-          v-show="!fullPlayerVisible || isMobileHomeMusic"
+          :covered="fullPlayerVisible"
+          v-show="isMobile || !fullPlayerVisible || isMobileHomeMusic"
           :collapsible="isNarrowHome"
           :route-hidden="detailPlayerHidden || mobileDetailActive"
+          @listen="openMobileListen"
         />
         <ThemeTransitionOverlay />
         <div
@@ -176,6 +181,8 @@ import MobileTabBar from './components/MobileTabBar.vue';
 import RouteScope from './components/RouteScope.vue';
 import MobileDetailDrawer from './components/MobileDetailDrawer.vue';
 import { useMobileDetailRoutes } from './composables/useMobileDetailRoutes';
+import { useFullPlayerRoute } from './composables/useFullPlayerRoute';
+import { useMobileListen } from './composables/useMobileListen';
 import { useResponsiveLayout } from './composables/useResponsiveLayout';
 import { useDetailPlayerTransition } from './composables/useDetailPlayerTransition';
 import { useDetailCoverTheme } from './composables/useDetailCoverTheme';
@@ -216,15 +223,21 @@ const homeMusicPage = ref(1);
 const homeSection = ref('music');
 const mobileNavigation = ref(null);
 const router = useRouter();
+const {
+  pageRoute,
+  open: fullPlayerRouteOpen,
+  show: openFullPlayerRoute,
+  close: closeFullPlayerRoute,
+} = useFullPlayerRoute(router);
 const environment = useEnvironmentStore();
 const { isMobile, isCompact, isNarrow, isTabletPortrait, isHomeTouch2D } = useResponsiveLayout();
 const isWorld = computed(() => environment.state.mode === '3d' && !isDesktopLyricsRoute.value);
 const isMobilePlaylist = computed(() => isMobile.value && !isWorld.value && Boolean(mainRoute.value.meta.coverDetail));
 const initialRoutePath = getInitialRoutePath();
 const initialRoute = router.resolve(initialRoutePath);
-const isSpaceRoute = computed(() => route.name === 'space' || (!route.name && initialRoute.name === 'space'));
+const isSpaceRoute = computed(() => pageRoute.value.name === 'space' || (!route.name && initialRoute.name === 'space'));
 // Home redirects to /space in 3D mode; neither it nor an unresolved route is a panel.
-const showWorldRoutePanel = computed(() => isWorld.value && Boolean(route.name) && !['space', 'home'].includes(route.name));
+const showWorldRoutePanel = computed(() => isWorld.value && Boolean(pageRoute.value.name) && !['space', 'home'].includes(pageRoute.value.name));
 theme.initTheme();
 auth.initAuth();
 
@@ -234,6 +247,8 @@ const naiveTheme = computed(() =>
 const isDesktopLyricsRoute = computed(() =>
   route.meta.desktopLyrics || (!route.name && initialRoutePath.startsWith('/desktop-lyrics')),
 );
+const mobileListenEnabled = computed(() => isMobile.value && !isWorld.value && fullPlayerRouteOpen.value);
+const { start: startMobileListen } = useMobileListen({ enabled: mobileListenEnabled });
 const mobileDetailEnabled = computed(() => isMobile.value && !isWorld.value && !isDesktopLyricsRoute.value);
 const {
   mainRoute,
@@ -243,18 +258,18 @@ const {
   transitionName: mobileDetailTransition,
   back: backFromMobileDetail,
   finishClose: finishMobileDetailClose,
-} = useMobileDetailRoutes(router, mobileDetailEnabled);
+} = useMobileDetailRoutes(router, mobileDetailEnabled, pageRoute);
 const isImmersiveRoute = computed(() =>
-  !isWorld.value && (mainRoute.value.name === 'home' || (!mainRoute.value.name && isHomePath(initialRoutePath))),
+  !isMobile.value && !isWorld.value && (mainRoute.value.name === 'home' || (!mainRoute.value.name && isHomePath(initialRoutePath))),
 );
 const isNarrowHome = computed(() => isImmersiveRoute.value && (isNarrow.value || isHomeTouch2D.value));
-const isMobileHomeMusic = computed(() => isImmersiveRoute.value && isMobile.value && homeSection.value === 'music' && !mobileDetailActive.value);
+const isMobileHomeMusic = computed(() => isImmersiveRoute.value && isMobile.value && homeSection.value === 'music' && !mobileDetailActive.value && !fullPlayerRouteOpen.value);
 const isMobileHomeLyrics = computed(() => !mobileDetailActive.value && !isMobileHomeMusic.value && isImmersiveRoute.value && isHomeTouch2D.value && homeMusicPage.value === 2);
 const isDesktopApp = computed(() =>
   typeof window !== 'undefined' && Boolean(window.mappicDesktop?.windowControls),
 );
 const { coverThemeActive, coverThemeStyle } = useDetailCoverTheme(() => {
-  const viewedRoute = mobileDetailActive.value ? mobileDetailRoute.value : route;
+  const viewedRoute = mobileDetailActive.value ? mobileDetailRoute.value : pageRoute.value;
   return !isMobile.value || isWorld.value ? null : getDetailCoverSource(viewedRoute, playlistHeader.value);
 });
 const routeTransitionName = ref('route-soft');
@@ -264,7 +279,7 @@ const { hidden: detailPlayerHidden, finishEnter: finishDetailPlayerEnter } = use
 });
 const isLayoutSwitching = ref(false);
 const appUpdateAvailable = ref(false);
-const appBootVisible = ref(isHomePath(initialRoutePath));
+const appBootVisible = ref(!isMobile.value && isHomePath(initialRoutePath));
 const PODCAST_TAB_ROUTE_NAMES = new Set([
   'podcast',
   'podcast-rank',
@@ -276,12 +291,19 @@ let previousHistoryPosition = router.options.history.state.position;
 let appUpdateRegistration = null;
 const cachedRouteScrollPositions = new WeakMap();
 
+async function openMobileListen() {
+  // Resume during the menu click so browsers retain the user gesture.
+  const playback = startMobileListen();
+  await openFullPlayerRoute();
+  if (!(await playback) && mobileListenEnabled.value) void startMobileListen();
+}
+
 function updatePlaylistHeader(header) {
-  if (header.path === route.path) playlistHeader.value = header;
+  if (header.path === pageRoute.value.path) playlistHeader.value = header;
 }
 
 function handleDiscoverScrollState(hidden) {
-  isDiscoverHeaderHidden.value = route.name === 'discover' && hidden;
+  isDiscoverHeaderHidden.value = pageRoute.value.name === 'discover' && hidden;
 }
 function handleMobileDetailClose(element) {
   finishMobileDetailClose();
@@ -362,7 +384,12 @@ onMounted(() => {
   notifyRendererReady();
   router.isReady().then(() => {
     if (environment.state.mode === '3d' && !isDesktopLyricsRoute.value && route.name === 'home') router.replace('/space');
+    else if (isMobile.value && !isWorld.value && ['discover', 'player'].includes(route.name)) void openMobileListen();
   });
+});
+
+watch([isMobile, isWorld, () => route.name], ([mobile, world, name]) => {
+  if (mobile && !world && name === 'home') void router.replace('/discover/recommend');
 });
 
 watch([isWorld, isDesktopLyricsRoute, isMobile, isCompact, fullPlayerVisible], () => {
@@ -380,7 +407,7 @@ watch([isImmersiveRoute, isTabletPortrait], () => {
   document.documentElement.dataset.homeLayout = isImmersiveRoute.value && isTabletPortrait.value ? 'tablet' : '';
 }, { immediate: true });
 
-watch([() => route.fullPath, isMobile, isCompact], () => {
+watch([() => pageRoute.value.fullPath, isMobile, isCompact], () => {
   isDiscoverHeaderHidden.value = false;
 });
 watch(() => environment.state.mode, (mode) => {
@@ -400,6 +427,7 @@ const removeRouteTransitionHook = router.afterEach((to, from, failure) => {
     && historyPosition < previousHistoryPosition;
   previousHistoryPosition = historyPosition;
 
+  if (to.meta.fullPlayer || from.meta.fullPlayer) return;
   if (!from.name || to.path === from.path) return;
   if (mobileDetailEnabled.value && (to.meta.detail || from.meta.detail)) return;
 

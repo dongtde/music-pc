@@ -11,6 +11,11 @@
     border-color var(--transition-duration) ease;
 }
 
+/* Full-player routes keep their controls visible over the immersive home. */
+:root[data-layout] .app-shell--immersive.app-shell--player-expanded > .player.player--full-screen {
+  display: grid;
+}
+
 /* Route hiding also works while the full player is still opening or closing. */
 :root[data-layout] .app-shell > .player.player--route-hidden[inert],
 :root[data-layout] .app-shell > .full-player-page.full-player-page--route-hidden[inert] {

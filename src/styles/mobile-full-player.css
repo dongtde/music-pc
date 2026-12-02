@@ -5,13 +5,19 @@
 html[data-layout='mobile-2d'] .full-player-page.full-player-page--mobile {
   position: fixed;
   inset: 0;
-  z-index: 35;
+  z-index: 42;
   height: 100dvh;
   overflow: hidden;
   padding: 0;
   color: #fff;
   background: color-mix(in srgb, var(--cover-primary, #446b83) 80%, #526c7d);
 }
+/* Keep the same compositing surface before, during and after the slide. */
+html[data-layout='mobile-2d'] .full-player-page--mobile {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
 html[data-layout='mobile-2d'] .full-player-page--mobile::before {
   inset: -32px;
   background: var(--cover-image) center / cover no-repeat;
@@ -132,8 +138,10 @@ html[data-layout='mobile-2d'] .full-player-page--mobile .mobile-full-player__dan
 .mobile-full-player button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
 /* One shared footer: full transport on cover; compact tools + play on reading pages. */
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen[data-mobile-page] {
-  z-index: 40;
+html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player.player--full-screen[data-mobile-page] {
+  position: absolute;
+  z-index: 44;
+  transition: none;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 44px 44px 72px;
   grid-template-areas: 'tools' 'progress' 'controls';
@@ -167,7 +175,7 @@ html[data-layout='mobile-2d'] .player.player--full-screen[data-mobile-page] .con
 html[data-layout='mobile-2d'] .player.player--full-screen[data-mobile-page] .quality-button { width: auto; max-width: 76px; min-width: 44px; font-size: var(--type-caption, 10px); white-space: nowrap; }
 .mobile-player-comment { position: relative; }
 .mobile-player-comment small { position: absolute; top: 0; right: -4px; max-width: 44px; font-size: 9px; line-height: 1.2; white-space: nowrap; }
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen:is([data-mobile-page='lyrics'], [data-mobile-page='danmaku']) { grid-template-columns: minmax(0, 1fr) 60px; grid-template-rows: 64px; grid-template-areas: 'tools controls'; gap: 16px; align-content: center; }
+html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player.player--full-screen:is([data-mobile-page='lyrics'], [data-mobile-page='danmaku']) { grid-template-columns: minmax(0, 1fr) 60px; grid-template-rows: 64px; grid-template-areas: 'tools controls'; gap: 16px; align-content: center; }
 html[data-layout='mobile-2d'] .player.player--full-screen:is([data-mobile-page='lyrics'], [data-mobile-page='danmaku']) > .player-center .progress-row,
 html[data-layout='mobile-2d'] .player.player--full-screen:is([data-mobile-page='lyrics'], [data-mobile-page='danmaku']) .play-controls > :not(.play-button) { display: none; }
 html[data-layout='mobile-2d'] .player.player--full-screen:is([data-mobile-page='lyrics'], [data-mobile-page='danmaku']) .play-controls > .play-button { width: 60px; height: 60px; color: color-mix(in srgb, var(--cover-primary, #446b83) 70%, #355569); background: #fff; }
@@ -175,12 +183,12 @@ html[data-layout='mobile-2d'] .player.player--full-screen[data-mobile-page] .pla
 
 @media (max-width: 359px) {
   .mobile-full-player__content { right: 20px; left: 20px; }
-  html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen[data-mobile-page] { padding-inline: 20px; }
+  html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player.player--full-screen[data-mobile-page] { padding-inline: 20px; }
 }
 @media (max-height: 560px) {
   :root[data-layout='mobile-2d'][data-player-page='cover'] { --mobile-expanded-height: 176px; }
   :root[data-layout='mobile-2d']:is([data-player-page='lyrics'], [data-player-page='danmaku']) { --mobile-expanded-height: 84px; }
-  html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen[data-mobile-page='cover'] { grid-template-rows: 36px 36px 60px; gap: 0; }
+  html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player.player--full-screen[data-mobile-page='cover'] { grid-template-rows: 36px 36px 60px; gap: 0; }
   html[data-layout='mobile-2d'] .player.player--full-screen[data-mobile-page='cover'] .play-controls > .play-button { width: 56px; height: 56px; }
   .mobile-full-player__content { top: calc(64px + var(--mobile-top-inset)); gap: 16px; }
   .mobile-full-player__content--cover { top: auto; gap: 8px; bottom: calc(var(--mobile-expanded-height) + var(--mobile-bottom-inset) + 12px); }

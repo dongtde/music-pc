@@ -1,4 +1,4 @@
-/* The artwork page and the existing shared transport move as one phone player. */
+/* One composited phone-player surface moves artwork, content and transport together. */
 html[data-layout='mobile-2d'] {
   --mobile-player-open-duration: var(--transition-duration);
   --mobile-player-close-duration: var(--transition-duration);
@@ -7,37 +7,30 @@ html[data-layout='mobile-2d'] {
 }
 
 html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-slide-enter-active, .mobile-player-depth-enter-active) {
-  transition: transform var(--mobile-player-open-duration) var(--mobile-player-open-ease),
-    opacity var(--mobile-player-open-duration) var(--mobile-player-open-ease),
-    border-radius var(--mobile-player-open-duration) var(--mobile-player-open-ease);
+  transition: none;
+  animation-duration: var(--mobile-player-open-duration);
+  animation-timing-function: var(--mobile-player-open-ease);
+  animation-fill-mode: both;
   transform-origin: center bottom;
-  will-change: transform, opacity;
   pointer-events: none;
 }
 
 html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-slide-leave-active, .mobile-player-depth-leave-active) {
-  transition: transform var(--mobile-player-close-duration) var(--mobile-player-close-ease),
-    opacity var(--mobile-player-close-duration) var(--mobile-player-close-ease),
-    border-radius var(--mobile-player-close-duration) var(--mobile-player-close-ease);
+  transition: none;
+  animation-duration: var(--mobile-player-close-duration);
+  animation-timing-function: var(--mobile-player-close-ease);
+  animation-fill-mode: both;
   transform-origin: center bottom;
-  will-change: transform, opacity;
   pointer-events: none;
 }
 
-html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-slide-enter-from, .mobile-player-slide-leave-to) {
-  transform: translate3d(0, 100%, 0);
-}
+html[data-layout='mobile-2d'] .full-player-page.mobile-player-slide-enter-active { animation-name: mobile-player-slide-in; }
+html[data-layout='mobile-2d'] .full-player-page.mobile-player-slide-leave-active { animation-name: mobile-player-slide-out; }
+html[data-layout='mobile-2d'] .full-player-page.mobile-player-depth-enter-active { animation-name: mobile-player-depth-in; }
+html[data-layout='mobile-2d'] .full-player-page.mobile-player-depth-leave-active { animation-name: mobile-player-depth-out; }
 
-html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-depth-enter-from, .mobile-player-depth-leave-to) {
-  border-radius: 32px 32px 0 0;
-  opacity: .78;
-  transform: translate3d(0, 100%, 0) scale(.96);
-}
-
-html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-slide-enter-to, .mobile-player-slide-leave-from, .mobile-player-depth-enter-to, .mobile-player-depth-leave-from) {
-  border-radius: 0;
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-slide-enter-active, .mobile-player-slide-leave-active, .mobile-player-depth-enter-active, .mobile-player-depth-leave-active) .player {
+  pointer-events: none;
 }
 
 /* Animate wrapper layers, leaving the song/page swipe transforms untouched. */
@@ -53,43 +46,31 @@ html[data-layout='mobile-2d'] .mobile-player-depth-enter-active :is(.full-player
   animation: mobile-player-chrome-reveal var(--transition-duration) ease-out both;
 }
 
-/* Keep first-open controls hidden until the lazy player has mounted. */
-html[data-layout='mobile-2d'] .app-shell > .player[data-expansion-phase='pending'] {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen:is([data-expansion-phase='enter'], [data-expansion-phase='leave']) {
-  transition: none;
-  pointer-events: none;
-  will-change: transform;
-}
-
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen[data-expansion-phase='enter'] {
-  animation: mobile-player-transport-in var(--mobile-player-open-duration) var(--mobile-player-open-ease) both;
-}
-
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen[data-expansion-phase='leave'] {
-  animation: mobile-player-transport-out var(--mobile-player-close-duration) var(--mobile-player-close-ease) both;
-}
 
 html[data-layout='mobile-2d'] .full-player-page:is(.mobile-player-none-enter-active, .mobile-player-none-leave-active) {
   animation: none;
   transition: none;
 }
 
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen[data-expansion-effect='none'] {
-  animation: none;
-}
 
-@keyframes mobile-player-transport-in {
-  from { transform: translate3d(0, 100dvh, 0); }
+@keyframes mobile-player-slide-in {
+  from { transform: translate3d(0, 100%, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
 
-@keyframes mobile-player-transport-out {
+@keyframes mobile-player-slide-out {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, 100dvh, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+@keyframes mobile-player-depth-in {
+  from { border-radius: 32px 32px 0 0; opacity: .78; transform: translate3d(0, 100%, 0) scale(.96); }
+  to { border-radius: 0; opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes mobile-player-depth-out {
+  from { border-radius: 0; opacity: 1; transform: translate3d(0, 0, 0); }
+  to { border-radius: 32px 32px 0 0; opacity: .78; transform: translate3d(0, 100%, 0) scale(.96); }
 }
 
 @keyframes mobile-player-artwork-reveal {

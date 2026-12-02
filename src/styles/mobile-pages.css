@@ -758,6 +758,89 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist
   font-weight: 650;
 }
 
+/* Albums: one featured shelf, then a denser grid. Every cover is captioned
+   below the art with title and artist; nothing important hides behind hover. */
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page {
+  --album-shelf-width: 128px;
+  --album-grid-columns: 3;
+}
+
+html[data-layout='compact-2d'] .discover .albums-page {
+  --album-shelf-width: 152px;
+  --album-grid-columns: 4;
+}
+
+@media (min-width: 600px) {
+  html[data-layout='mobile-2d'] .discover .albums-page { --album-shelf-width: 144px; --album-grid-columns: 4; }
+}
+
+@media (min-width: 960px) {
+  html[data-layout='compact-2d'] .discover .albums-page { --album-grid-columns: 5; }
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .album-filter-row {
+  margin-bottom: 24px;
+  border-bottom: 0;
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .album-rank-list {
+  grid-auto-columns: var(--album-shelf-width);
+  gap: 12px;
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .album-grid {
+  grid-template-columns: repeat(var(--album-grid-columns), minmax(0, 1fr));
+  gap: 20px 12px;
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.album-rank-row, .album-card) {
+  justify-items: stretch;
+  gap: 0;
+  text-align: start;
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.album-rank-cover, .album-card__cover) {
+  width: 100%;
+  overflow: hidden;
+  background: var(--pages-surface-soft);
+}
+
+/* A hairline keeps pale artwork from dissolving into the page background. */
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.album-rank-cover img, .album-card__cover img) {
+  border-radius: inherit;
+  outline: 1px solid var(--pages-border);
+  outline-offset: -1px;
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.album-rank-row > strong, .album-card > strong) {
+  display: block;
+  min-height: 0;
+  margin-top: 8px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.album-rank-row > small, .album-card__artist) { margin-top: 2px; }
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .album-card__hover-meta { display: none; }
+
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .album-rank-row:active { opacity: 0.72; }
+
+@media (hover: none) {
+  html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .album-card__play { display: none; }
+}
+
+/* Skeletons follow the loaded geometry so nothing jumps when data arrives:
+   cover, 8px, a 20px title line box, 2px, an 18px artist line box. */
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .skeleton-section--album-rank { margin-bottom: 32px; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .albums-skeleton .skeleton-title { margin-bottom: 12px; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .skeleton-album-rank-card { width: 100%; justify-items: start; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page .skeleton-cover--album-rank { width: 100%; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.skeleton-album-rank-card, .skeleton-playlist-card) { gap: 0; padding-bottom: 4px; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.skeleton-album-rank-card, .skeleton-playlist-card) > .skeleton-line:nth-child(2) { height: 12px; margin-top: 12px; }
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .albums-page :is(.skeleton-album-rank-card, .skeleton-playlist-card) > .skeleton-line:nth-child(3) { height: 10px; margin-top: 10px; }
+
 /* Charts combine a real cover with three readable tracks, on one quiet surface. */
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .chart-summary-grid {
   grid-template-columns: minmax(0, 1fr);

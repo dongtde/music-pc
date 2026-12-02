@@ -21,6 +21,7 @@ export const STORAGE_KEYS = {
   dailyVipClaim: 'mappic:daily-vip-claim',
   dailyVipAutoStatusCheck: 'mappic:daily-vip-auto-status-check',
   libraryData: 'mappic:library:data',
+  libraryPlaylistLayout: 'mappic:library:playlist-layout',
   playerSnapshot: 'mappic:player:last-track',
   playerQueue: 'mappic:player:queue',
   playerPlayMode: 'mappic:player:play-mode',

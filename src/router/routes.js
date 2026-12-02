@@ -1,7 +1,9 @@
+import { getDefaultPagePath, isPhoneViewport } from './defaultPage'
+
 const PodcastView = () => import('../views/PodcastView.vue')
 
 export const routes = [
-  { path: '/', redirect: '/home' },
+  { path: '/', redirect: getDefaultPagePath },
   {
     path: '/space', name: 'space',
     component: () => import('../views/SpaceView.vue'),
@@ -11,7 +13,16 @@ export const routes = [
     path: '/home',
     name: 'home',
     component: () => import('../views/HomeView.vue'),
-    meta: { title: '音乐流', icon: 'House', keepAlive: true }
+    meta: { title: '音乐流', icon: 'House', keepAlive: true },
+    beforeEnter: to => getDefaultPagePath() === '/home'
+      ? true
+      : { path: getDefaultPagePath(), query: to.query, hash: to.hash, replace: true },
+  },
+  {
+    path: '/player',
+    name: 'player',
+    component: () => import('../components/FullScreenPlayer.vue'),
+    meta: { title: '正在播放', fullPlayer: true }
   },
   {
     path: '/search',
@@ -81,6 +92,16 @@ export const routes = [
     name: 'friends',
     component: () => import('../views/SimpleView.vue'),
     meta: { title: '朋友', icon: 'Users' }
+  },
+  {
+    // Phone-only account hub; larger layouts keep the sidebar library pages.
+    path: '/library',
+    name: 'library-home',
+    component: () => import('../views/LibraryHomeView.vue'),
+    meta: { title: '我的', icon: 'UserRound', keepAlive: true },
+    beforeEnter: to => isPhoneViewport()
+      ? true
+      : { path: '/library/liked', query: to.query, hash: to.hash, replace: true },
   },
   {
     path: '/library/:type',

@@ -326,6 +326,10 @@ export function useLibraryStore() {
     persist()
   }
 
+  function setRemotePlaylistsLoading(loading) {
+    state.remotePlaylistsLoading = Boolean(loading)
+  }
+
   return {
     state,
     allTracks,
@@ -340,7 +344,8 @@ export function useLibraryStore() {
     createPlaylist,
     addTrackToPlaylist,
     mergeRemotePlaylists,
-    replaceRemotePlaylists
+    replaceRemotePlaylists,
+    setRemotePlaylistsLoading
   }
 }
 
@@ -359,7 +364,9 @@ function createInitialState() {
       : [],
     likedTracks,
     createdPlaylists: [],
-    collectedPlaylists: []
+    collectedPlaylists: [],
+    // Runtime-only: true while the account playlists are being fetched.
+    remotePlaylistsLoading: false
   }
 }
 

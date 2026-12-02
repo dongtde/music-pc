@@ -1202,6 +1202,11 @@
   white-space: nowrap;
 }
 
+/* Desktop keeps the artist in the hover overlay; touch layouts show this line. */
+.album-card__artist {
+  display: none;
+}
+
 .album-rank-panel {
   margin-bottom: 38px;
   overflow: visible;

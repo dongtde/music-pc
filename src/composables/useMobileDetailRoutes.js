@@ -3,13 +3,13 @@ import { loadRouteLocation } from 'vue-router'
 
 const BACKGROUND_STATE_KEY = 'mobileDetailBackground'
 
-export function useMobileDetailRoutes(router, enabled) {
-  const backgroundRoute = shallowRef(router.currentRoute.value)
+export function useMobileDetailRoutes(router, enabled, pageRoute = router.currentRoute) {
+  const backgroundRoute = shallowRef(pageRoute.value)
   const detailRoute = shallowRef(null)
   const open = ref(false)
   const active = ref(false)
   const transitionName = ref('mobile-detail-forward')
-  const mainRoute = computed(() => enabled.value ? backgroundRoute.value : router.currentRoute.value)
+  const mainRoute = computed(() => enabled.value ? backgroundRoute.value : pageRoute.value)
   let previousPosition = router.options.history.state.position
   let backgroundRequest = 0
 
@@ -21,9 +21,9 @@ export function useMobileDetailRoutes(router, enabled) {
   async function restoreBackground() {
     const request = ++backgroundRequest
     const savedPath = window.history.state?.[BACKGROUND_STATE_KEY]
-    let fallback = router.resolve(typeof savedPath === 'string' && savedPath.startsWith('/') ? savedPath : '/home')
-    if (!fallback.name || fallback.meta.detail || fallback.meta.desktopLyrics || fallback.name === 'space') {
-      fallback = router.resolve('/home')
+    let fallback = router.resolve(typeof savedPath === 'string' && savedPath.startsWith('/') ? savedPath : '/discover/recommend')
+    if (!fallback.name || fallback.meta.detail || fallback.meta.fullPlayer || fallback.meta.desktopLyrics || ['home', 'space', 'not-found'].includes(fallback.name)) {
+      fallback = router.resolve('/discover/recommend')
     }
     // Direct links may never have loaded the background route's lazy component.
     try {
@@ -55,7 +55,7 @@ export function useMobileDetailRoutes(router, enabled) {
     if (to.meta.detail) {
       transitionName.value = goingBack ? 'mobile-detail-back' : 'mobile-detail-forward'
       if (!open.value) {
-        if (from?.name && !from.meta.detail && !from.meta.desktopLyrics && from.name !== 'space') {
+        if (from?.name && !from.meta.detail && !from.meta.fullPlayer && !from.meta.desktopLyrics && !['home', 'space'].includes(from.name)) {
           backgroundRequest += 1
           backgroundRoute.value = from
         } else {
@@ -87,15 +87,13 @@ export function useMobileDetailRoutes(router, enabled) {
     if (router.options.history.state.back) {
       router.back()
     } else {
-      void router.replace(backgroundRoute.value.name ? backgroundRoute.value.fullPath : '/home')
+      void router.replace(backgroundRoute.value.name ? backgroundRoute.value.fullPath : '/discover/recommend')
     }
   }
 
-  const removeHook = router.afterEach(syncRoute)
-  watch(enabled, () => syncRoute(router.currentRoute.value), { immediate: true })
+  watch([pageRoute, enabled], ([to], previous) => syncRoute(to, previous?.[0]), { immediate: true })
   onBeforeUnmount(() => {
     backgroundRequest += 1
-    removeHook()
   })
 
   return { mainRoute, detailRoute, open, active, transitionName, back, finishClose }

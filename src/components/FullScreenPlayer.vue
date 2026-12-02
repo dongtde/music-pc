@@ -2,6 +2,7 @@
   <Transition
     :name="playerTransitionName"
     :appear="isMobile && !homeMode"
+    :type="isMobile ? 'animation' : undefined"
     @before-enter="startPlayerTransition('enter')"
     @after-enter="finishPlayerTransition('enter')"
     @enter-cancelled="finishPlayerTransition('enter')"
@@ -11,6 +12,7 @@
   >
     <section
       v-show="open"
+      :ref="setTransportTarget"
       class="full-player-page"
       :class="{ 'full-player-page--3d': is3DView, 'full-player-page--mobile': isMobile && !is3DView, 'full-player-page--route-hidden': routeHidden }"
       :style="coverStyle"
@@ -62,7 +64,7 @@
         @next="$emit('next')"
       />
       <MobilePlayerPages
-        v-if="mobileContentVisible && isMobile && !is3DView"
+        v-if="mobileContentMounted && isMobile && !is3DView"
         :page="mobilePage"
         :track="track"
         :previous-track="adjacentTracks.previous"
@@ -72,7 +74,7 @@
         :lines="lyricLines"
         :active-index="playbackLyricIndex"
         :current-time="player.state.currentTime"
-        :playing="player.state.isPlaying"
+        :playing="(open || mobileTransitionPhase === 'leave') && player.state.isPlaying"
         :can-change-track="player.state.queue.length > 1"
         :track-loading="player.state.isLoading"
         :danmaku-enabled="danmakuEnabled"
@@ -274,7 +276,7 @@ const props = defineProps({
   transportElement: { type: Object, default: null },
 });
 
-const emit = defineEmits(['close', 'cover-flight-end', 'transition-start', 'transition-end', 'danmaku-need-more', 'toggle-play', 'previous', 'next', 'update:mobilePage', 'toggle-like', 'toggle-danmaku', 'retry-danmaku', 'swipe-next', 'swipe-previous', 'home-section']);
+const emit = defineEmits(['close', 'transport-target-change', 'cover-flight-end', 'transition-start', 'transition-end', 'danmaku-need-more', 'toggle-play', 'previous', 'next', 'update:mobilePage', 'toggle-like', 'toggle-danmaku', 'retry-danmaku', 'swipe-next', 'swipe-previous', 'home-section']);
 const player = usePlayerStore();
 const theme = useThemeStore();
 const adjacentTracks = computed(() => {
@@ -288,21 +290,29 @@ const adjacentTracks = computed(() => {
 });
 const is3DView = ref(false);
 const { isMobile2D: isMobile } = useResponsiveLayout();
-const mobileContentVisible = ref(props.open);
+const mobileContentMounted = ref(isMobile.value || props.open);
+const mobileTransitionPhase = ref('');
 const playerTransitionName = computed(() => isMobile.value
   ? `mobile-player-${theme.state.reducedMotion ? 'none' : theme.state.fullPlayerTransition}`
   : 'full-player');
 
 watch(() => props.open, (open) => {
-  if (open) mobileContentVisible.value = true;
+  if (open) mobileContentMounted.value = true;
 }, { flush: 'sync' });
 
+function setTransportTarget(element) {
+  emit('transport-target-change', isMobile.value ? element : null);
+}
+
 function startPlayerTransition(phase) {
-  if (isMobile.value) emit('transition-start', phase);
+  if (isMobile.value) {
+    mobileTransitionPhase.value = phase;
+    emit('transition-start', phase);
+  }
 }
 
 function finishPlayerTransition(phase) {
-  if (phase === 'leave' && !props.open) mobileContentVisible.value = false;
+  if (mobileTransitionPhase.value === phase) mobileTransitionPhase.value = '';
   emit('transition-end', phase);
 }
 

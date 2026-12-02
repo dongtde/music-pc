@@ -221,9 +221,6 @@ html[data-layout='mobile-2d'] .environment-switch svg:not(.environment-switch__3
 html[data-layout='mobile-2d'] .environment-switch:hover { background: var(--mobile-surface-soft); color: var(--mobile-text); }
 html[data-layout='mobile-2d'] .app-update-banner { bottom: calc(var(--mobile-nav-height) + var(--mobile-mini-height) + var(--mobile-bottom-inset) + 12px); border-radius: 14px; background: var(--mobile-surface); }
 
-html[data-layout='mobile-2d'] .library-head.library-head--mobile h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 0; color: var(--mobile-text); font-size: 20px; font-weight: 650; letter-spacing: -.3px; }
-html[data-layout='mobile-2d'] .library-head--mobile h1 small { color: var(--mobile-muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
-
 /* Shared fallback pages use the same uncluttered empty-state language. */
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .simple-view { padding-inline: var(--mobile-inline); }
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .empty-panel { width: min(380px, 100%); gap: 16px; padding: 24px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }

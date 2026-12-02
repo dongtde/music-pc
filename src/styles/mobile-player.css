@@ -44,7 +44,7 @@ html[data-layout='compact-2d'] .full-player-page { padding-bottom: var(--compact
 html[data-layout='compact-2d'] .full-player__shell { height: calc(100dvh - var(--compact-player-height)); }
 
 /* A compact artwork-led card above the quiet navigation rail. */
-html[data-layout='mobile-2d'] .app-shell > .player {
+html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player {
   --mobile-player-bottom-gap: 0px;
   position: fixed;
   inset: auto 12px calc(var(--mobile-nav-height) + var(--mobile-bottom-inset) + var(--mobile-player-bottom-gap));
@@ -70,6 +70,14 @@ html[data-layout='mobile-2d'] .app-shell > .player {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* Mobile uses its own backgrounds; do not reveal the desktop gradient on close. */
+html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player::before { display: none; }
+
+/* The mini card stays at its original position underneath the full player. */
+html[data-layout='mobile-2d'] .app-shell > .player:not(.player--full-screen) {
+  transition: translate var(--transition-duration) var(--layout-ease), opacity var(--transition-duration) ease;
+}
+
 html[data-layout='mobile-2d'] .player > .track-summary { grid-column: 1; grid-row: 1; gap: 10px; width: 100%; min-width: 0; }
 html[data-layout='mobile-2d'] .player .album-art-button { width: 44px; height: 44px; min-width: 44px; border-radius: 9px; box-shadow: none; }
 html[data-layout='mobile-2d'] .player .album-art-button > span { display: none; }
@@ -95,7 +103,7 @@ html[data-layout='mobile-2d'] .mobile-mini-progress { position: absolute; inset:
 html[data-layout='mobile-2d'] .mobile-mini-progress > span { display: block; height: 100%; background: var(--accent); transition: width 200ms linear; }
 
 /* Full view retains one transport, with progress above and utilities below. */
-html[data-layout='mobile-2d'] .app-shell > .player.player--full-screen {
+html[data-layout='mobile-2d'] :is(.app-shell, .full-player-page) > .player.player--full-screen {
   inset: auto 0 0;
   width: 100%;
   grid-template-columns: 88px minmax(0, 1fr);
@@ -158,7 +166,7 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .player.player--f
 }
 
 /* Settings retain their popovers; the queue opens as a viewport-level drawer. */
-html[data-layout='mobile-2d'] .mobile-player-backdrop { position: fixed; inset: 0; z-index: 38; width: 100%; height: 100%; padding: 0; border: 0; background: rgba(8, 9, 12, .5); }
+html[data-layout='mobile-2d'] .mobile-player-backdrop { position: fixed; inset: 0; z-index: 43; width: 100%; height: 100%; padding: 0; border: 0; background: rgba(8, 9, 12, .5); }
 html[data-layout='mobile-2d'] .player .player-popover { position: fixed; inset: auto 12px calc(var(--mobile-nav-height) + var(--mobile-mini-height) + var(--mobile-bottom-inset) + var(--mobile-player-bottom-gap) + 8px); z-index: 10; width: auto; height: auto; max-height: min(65vh, 560px); max-height: min(65dvh, 560px); overflow-x: hidden; overflow-y: auto; padding: 12px; border: 1px solid var(--mobile-border); border-radius: 20px; background: var(--mobile-surface); color: var(--mobile-text); box-shadow: var(--mobile-shadow); transform: none; }
 html[data-layout='mobile-2d'] .player--full-screen .player-popover { bottom: calc(var(--mobile-expanded-height) + var(--mobile-bottom-inset) + 8px); }
 html[data-layout='mobile-2d'] .player .player-popover::after { display: none; }

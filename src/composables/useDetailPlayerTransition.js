@@ -25,7 +25,7 @@ export function useDetailPlayerTransition(router, { enabled, getDuration }) {
 
   const removeGuard = router.beforeEach(async (to, from) => {
     finishHideWait()
-    if (!enabled() || !from.name || to.path === from.path || !(to.meta.detail || from.meta.detail)) {
+    if (!enabled() || !from.name || to.meta.fullPlayer || from.meta.fullPlayer || to.path === from.path || !(to.meta.detail || from.meta.detail)) {
       reset()
       return
     }

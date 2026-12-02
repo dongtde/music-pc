@@ -6,7 +6,7 @@
       'topbar--search-page': isMobileSearchPage,
       'topbar--detail': isMobileDetail,
       'topbar--settings': isMobile && route.name === 'settings',
-      'topbar--library': isMobile && route.name === 'library',
+      'topbar--library': isMobile && route.name === 'library-home',
       'topbar--playlist': isMobilePlaylist,
       'topbar--playlist-title-visible': isMobilePlaylist && currentPlaylistHeader.visible,
       'topbar--playlist-collapsed': isMobilePlaylist && currentPlaylistHeader.collapsed,
@@ -20,7 +20,7 @@
       <h1 v-else>{{ isMobileDetail ? mobilePageTitle : '澜音' }}</h1>
     </div>
     <div v-if="!isMobileSearchPage" class="history-actions">
-      <button type="button" title="后退" aria-label="后退" @click="back ? back() : router.back()"><ArrowLeft v-if="isMobile && route.name === 'settings'" :size="24" /><ChevronLeft v-else :size="20" /></button>
+      <button type="button" title="后退" aria-label="后退" @click="goBack"><ArrowLeft v-if="isMobile && route.name === 'settings'" :size="24" /><ChevronLeft v-else :size="20" /></button>
       <button type="button" title="前进" aria-label="前进" @click="router.forward()"><ChevronRight :size="20" /></button>
     </div>
 
@@ -222,7 +222,7 @@
         </div>
     </div>
 
-    <EnvironmentSwitch v-if="props.showEnvironmentSwitch && !isMobileSearchPage && !isMobileDetail && !(isMobile && route.name === 'library')" :icon-only="isMobile" />
+    <EnvironmentSwitch v-if="props.showEnvironmentSwitch && !isMobileSearchPage && !isMobileDetail && !(isMobile && route.name === 'library-home')" :icon-only="isMobile" />
     <div
       class="topbar__spacer"
       :class="{ 'topbar__spacer--search-active': searchExpanded }"
@@ -247,7 +247,7 @@
       <Sun v-if="theme.state.mode === 'dark'" :size="18" />
       <Moon v-else :size="18" />
     </button>
-    <router-link v-if="!isMobile || route.name === 'library'" class="icon-button topbar-mobile-settings" to="/settings" title="设置" aria-label="设置">
+    <router-link v-if="!isMobile || route.name === 'library-home'" class="icon-button topbar-mobile-settings" to="/settings" title="设置" aria-label="设置">
       <Settings :size="isMobile ? 22 : 18" />
     </router-link>
     <WindowControls class="topbar__window-controls" />
@@ -447,7 +447,7 @@ const route = useRoute()
 const message = useMessage()
 const { isMobile2D: isMobile } = useResponsiveLayout()
 const isMobileSearchPage = computed(() => isMobile.value && route.name === 'search')
-const isMobileDetail = computed(() => isMobile.value && /^\/(playlist|album|artist|settings|podcast\/[^/]+|kugou-mv)(\/|$)/.test(route.path) && !['/podcast/rank', '/podcast/sleep', '/podcast/radio'].includes(route.path))
+const isMobileDetail = computed(() => isMobile.value && /^\/(playlist|album|artist|settings|library\/[^/]+|podcast\/[^/]+|kugou-mv)(\/|$)/.test(route.path) && !['/podcast/rank', '/podcast/sleep', '/podcast/radio'].includes(route.path))
 const isMobilePlaylist = computed(() => isMobile.value && Boolean(route.meta.coverDetail))
 const currentPlaylistHeader = computed(() => props.playlistHeader?.path === route.path
   ? props.playlistHeader
@@ -464,10 +464,23 @@ const playlistHeaderStyle = computed(() => {
   const progress = currentPlaylistHeader.value.progress ?? (currentPlaylistHeader.value.visible ? 1 : 0)
   return { '--playlist-header-opacity': Math.max(0, Math.min(1, progress)), ...backContrastStyle.value }
 })
+const LIBRARY_PAGE_TITLES = { liked: '我喜欢的音乐', recent: '最近播放', local: '本地与下载' }
 const mobilePageTitle = computed(() => {
   const root = route.path.split('/')[1]
-  return { home: '现在就听', search: '搜索', discover: '发现', podcast: '电台', mv: '视频', video: '视频', library: '我的音乐', settings: '设置', playlist: '歌单', album: '专辑', artist: '歌手', 'kugou-mv': '视频', friends: '朋友' }[root] || route.meta.title || '现在就听'
+  if (root === 'library') return LIBRARY_PAGE_TITLES[route.params.type] || '我的'
+  return { home: '现在就听', search: '搜索', discover: '发现', podcast: '电台', mv: '视频', video: '视频', settings: '设置', playlist: '歌单', album: '专辑', artist: '歌手', 'kugou-mv': '视频', friends: '朋友' }[root] || route.meta.title || '现在就听'
 })
+
+function goBack() {
+  if (props.back) {
+    props.back()
+  } else if (isMobile.value && route.name === 'library' && !router.options.history.state.back) {
+    // A list page opened directly has no in-app page to go back to.
+    void router.replace('/library')
+  } else {
+    router.back()
+  }
+}
 
 function openMobileSearch() {
   void router.push({ name: 'search' })

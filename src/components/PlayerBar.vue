@@ -28,6 +28,7 @@
     @cover-flight-end="handleCoverFlightEnd"
     @transition-start="handleFullPlayerTransitionStart"
     @transition-end="handleFullPlayerTransitionEnd"
+    @transport-target-change="fullPlayerTransportTarget = $event"
     @toggle-play="player.togglePlay()"
     @previous="playPreviousTrack"
     @next="playNextTrack"
@@ -37,7 +38,64 @@
   />
 
   <footer
+    v-if="isMobile"
     v-show="!hidden"
+    ref="miniPlayerBar"
+    class="player player--mini"
+    :class="{ 'player--route-hidden': routeHidden }"
+    :inert="hidden || routeHidden || fullPlayerOpen"
+    :aria-hidden="hidden || routeHidden || fullPlayerOpen"
+    :style="playerStyle"
+    @pointerdown="startMiniPlayerSwipe"
+    @pointermove="moveMiniPlayerSwipe"
+    @pointerup="finishMiniPlayerSwipe"
+    @pointercancel="cancelMiniPlayerSwipe"
+    @lostpointercapture="cancelMiniPlayerSwipe"
+    @click.capture="suppressMiniPlayerSwipeClick"
+  >
+    <MiniPlayerTrackTransition
+      ref="miniTrackSummary"
+      v-bind="miniPlayerAdjacentTracks"
+      :enabled="!hidden && !routeHidden && !fullPlayerOpen"
+      :track="currentTrack"
+      :liked="currentTrackLiked"
+      :comment-total="displaySongCommentTotal"
+      :mini-lyric="miniPlayerLyric"
+      @toggle-full-player="toggleFullPlayer"
+      @toggle-like="toggleCurrentTrackLike"
+      @open-comments="openSongCommentsModal"
+      @cancel-swipe="cancelMiniPlayerSwipe"
+    />
+    <div class="player-center">
+      <div class="play-controls">
+        <PlayerTransportControls
+          :loading="player.state.isLoading"
+          :playing="player.state.isPlaying"
+          @previous="playPreviousTrack"
+          @toggle-play="player.togglePlay()"
+          @next="playNextTrack"
+        />
+      </div>
+    </div>
+    <div class="player-tools">
+      <PlayerQueuePopover
+        :open="queueMenuOpen && !fullPlayerOpen"
+        :tracks="queueTracks"
+        :transition-name="`queue-${theme.state.queueTransition}`"
+        :cover-style="currentTrackCoverStyle"
+        :detail-cover-style="detailCoverStyle"
+        @toggle="toggleQueueMenu"
+        @close="closePlayerPopovers"
+        @play-track="playQueueTrack"
+        @clear="clearQueue"
+      />
+    </div>
+    <span class="mobile-mini-progress" aria-hidden="true"><span :style="{ width: `${displayProgressPercentage}%` }" /></span>
+  </footer>
+
+  <Teleport :to="fullPlayerTransportTarget || 'body'" :disabled="!isMobile || !fullPlayerTransportTarget">
+  <footer
+    v-show="!hidden && (!isMobile || fullPlayerOpen)"
     ref="playerBar"
     class="player"
     :class="{ 'player--full-screen': fullPlayerOpen, 'player--route-hidden': routeHidden }"
@@ -46,17 +104,9 @@
     :data-mobile-page="isMobile && fullPlayerOpen ? fullPlayerMobilePage : undefined"
     :data-expansion-phase="isMobile ? fullPlayerMotionPhase || undefined : undefined"
     :data-expansion-effect="isMobile ? theme.state.fullPlayerTransition : undefined"
-    :style="[playerStyle, { visibility: fullPlayerMotionPhase === 'pending' ? 'hidden' : undefined }]"
-    @pointerdown="startMiniPlayerSwipe"
-    @pointermove="moveMiniPlayerSwipe"
-    @pointerup="finishMiniPlayerSwipe"
-    @pointercancel="cancelMiniPlayerSwipe"
-    @lostpointercapture="cancelMiniPlayerSwipe"
-    @click.capture="suppressMiniPlayerSwipeClick"
+    :style="[playerStyle, { visibility: isMobile && !fullPlayerTransportTarget ? 'hidden' : undefined }]"
   >
-    <component
-      :is="isMobile && !fullPlayerOpen ? MiniPlayerTrackTransition : PlayerTrackSummary"
-      v-bind="isMobile && !fullPlayerOpen ? { ...miniPlayerAdjacentTracks, enabled: !hidden && !routeHidden } : {}"
+    <PlayerTrackSummary
       ref="trackSummary"
       :track="currentTrack"
       :full-player-open="fullPlayerOpen"
@@ -168,7 +218,7 @@
         @toggle="toggleDesktopLyrics"
       />
       <PlayerQueuePopover
-        v-if="!isMobile || !fullPlayerOpen || fullPlayerMobilePage !== 'cover'"
+        v-if="!isMobile || (fullPlayerOpen && fullPlayerMobilePage !== 'cover')"
         :open="queueMenuOpen"
         :tracks="queueTracks"
         :transition-name="`queue-${theme.state.queueTransition}`"
@@ -181,10 +231,10 @@
         @clear="clearQueue"
       />
     </div>
-    <span v-if="isMobile && !fullPlayerOpen" class="mobile-mini-progress" aria-hidden="true"><span :style="{ width: `${displayProgressPercentage}%` }" /></span>
   </footer>
+  </Teleport>
 
-  <Teleport to="body">
+  <Teleport :to="isMobile && fullPlayerTransportTarget ? fullPlayerTransportTarget : 'body'">
     <button v-if="isMobile && (modeMenuOpen || visualizerMenuOpen)" class="mobile-player-backdrop" type="button" aria-label="关闭播放面板" @click="closePlayerPopovers" />
   </Teleport>
 
@@ -204,8 +254,7 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { Activity, MessageSquare, Repeat, Repeat1, Repeat2, Shuffle, Sparkles, Volume2, VolumeX } from 'lucide-vue-next'
 import { useMessage } from 'naive-ui'
 import PlayerDanmakuToggle from './PlayerDanmakuToggle.vue'
@@ -244,13 +293,13 @@ const props = defineProps({
   hidden: { type: Boolean, default: false },
   routeHidden: { type: Boolean, default: false },
   detailCoverStyle: { type: Object, default: null },
-  homePlayer: { type: Boolean, default: false }
+  homePlayer: { type: Boolean, default: false },
+  fullPlayerRouteOpen: { type: Boolean, default: false }
 })
-const emit = defineEmits(['full-player-change', 'home-navigation', 'home-section-change'])
+const emit = defineEmits(['full-player-change', 'open-full-player', 'close-full-player', 'home-navigation', 'home-section-change'])
 const CommentModal = defineAsyncComponent(() => import('./CommentModal.vue'))
 const FullScreenPlayer = defineAsyncComponent(loadFullScreenPlayer)
 const theme = useThemeStore()
-const route = useRoute()
 const player = usePlayerStore()
 const library = useLibraryStore()
 const auth = useAuthStore()
@@ -284,7 +333,10 @@ const fullPlayerMobilePage = ref('cover')
 const swipeTrackBusy = ref(false)
 const fullPlayerCoverRect = ref(null)
 const trackSummary = ref(null)
+const miniTrackSummary = ref(null)
+const miniPlayerBar = ref(null)
 const playerBar = ref(null)
+const fullPlayerTransportTarget = shallowRef(null)
 const albumArtHidden = ref(false)
 const lastAlbumArtToggleAt = ref(0)
 const playerBarHeight = ref(92)
@@ -370,7 +422,7 @@ const progressLyrics = useProgressLyrics({
   previewTime: progressPreviewTime
 })
 const miniPlayerLyric = computed(() => {
-  if (!isMobile.value || fullPlayerOpen.value || !player.state.isPlaying || player.state.isLoading) return null
+  if (!isMobile.value || !player.state.isPlaying || player.state.isLoading) return null
   const { activeLine, nextLine } = getLyricFrame(progressLyrics.lines.value, player.state.currentTime)
   if (activeLine.placeholder || !activeLine.text) return null
   return { text: activeLine.text, secondary: activeLine.translation || nextLine?.text || '' }
@@ -528,9 +580,6 @@ watch([() => props.hidden, () => props.routeHidden], ([hidden, routeHidden]) => 
     closePlayerPopovers()
   }
 })
-watch(() => route.path, () => {
-  if (!props.homePlayer && fullPlayerRequestedOpen.value) fullPlayerOpen.value = false
-}, { flush: 'post' })
 
 watch(fullPlayerOpen, (open) => {
   if (!open) fullPlayerMobilePage.value = 'cover'
@@ -549,13 +598,15 @@ watch([fullPlayerOpen, isMobile, fullPlayerMobilePage], ([open, mobile, page]) =
 }, { immediate: true })
 watch(fullPlayerMobilePage, closePlayerPopovers)
 watch(isMobile, closePlayerPopovers)
-watch(() => props.homePlayer, (active, previous) => {
-  if (!active && !previous) return
-  fullPlayerMobilePage.value = 'cover'
-  fullPlayerOpen.value = active
-  if (active) {
+watch([() => props.homePlayer, () => props.fullPlayerRouteOpen], ([homePlayer, routeOpen], previous) => {
+  if (homePlayer !== previous?.[0]) fullPlayerMobilePage.value = 'cover'
+  const open = homePlayer || routeOpen
+  if (open === fullPlayerRequestedOpen.value) return
+  fullPlayerCoverRect.value = homePlayer ? null : getAlbumArtRect()
+  albumArtHidden.value = !isMobile.value && !homePlayer
+  fullPlayerOpen.value = open
+  if (open) {
     fullPlayerMounted.value = true
-    fullPlayerCoverRect.value = null
     preloadFullPlayer()
   }
   closePlayerPopovers()
@@ -667,7 +718,7 @@ function retryFullPlayerDanmaku() {
 }
 
 function toggleFullPlayer() {
-  if (props.homePlayer) { emit('home-navigation'); return }
+  if (props.homePlayer && !props.fullPlayerRouteOpen) { emit('home-navigation'); return }
   const now = performance.now()
 
   if (now - lastAlbumArtToggleAt.value < 500) {
@@ -675,25 +726,16 @@ function toggleFullPlayer() {
   }
 
   lastAlbumArtToggleAt.value = now
-  const willOpen = !fullPlayerOpen.value
-
-  if (willOpen) {
+  if (props.fullPlayerRouteOpen) closeFullPlayer()
+  else {
     preloadFullPlayer()
-    fullPlayerMounted.value = true
+    emit('open-full-player')
   }
-
-  fullPlayerCoverRect.value = getAlbumArtRect()
-  albumArtHidden.value = true
-  fullPlayerOpen.value = willOpen
-  closePlayerPopovers()
 }
 
 function closeFullPlayer() {
-  if (props.homePlayer) { emit('home-navigation'); return }
-  fullPlayerCoverRect.value = getAlbumArtRect()
-  albumArtHidden.value = true
-  fullPlayerOpen.value = false
-  closePlayerPopovers()
+  if (props.fullPlayerRouteOpen) emit('close-full-player')
+  else if (props.homePlayer) emit('home-navigation')
 }
 
 function handleFullPlayerTransitionStart(phase) {
@@ -712,7 +754,7 @@ function handleCoverFlightEnd(direction) {
 }
 
 function getAlbumArtRect() {
-  return trackSummary.value?.getAlbumArtRect?.() ?? null
+  return (isMobile.value ? miniTrackSummary.value : trackSummary.value)?.getAlbumArtRect?.() ?? null
 }
 
 function preloadFullPlayer() {
@@ -720,7 +762,11 @@ function preloadFullPlayer() {
     return fullPlayerPreloadPromise
   }
 
-  fullPlayerPreloadPromise = loadFullScreenPlayer().catch((error) => {
+  fullPlayerPreloadPromise = loadFullScreenPlayer().then(component => {
+    // Warm the hidden phone player before its first visible animation.
+    if (isMobile.value) fullPlayerMounted.value = true
+    return component
+  }).catch((error) => {
     fullPlayerPreloadPromise = null
     console.warn('Failed to preload full screen player:', error)
     return null
@@ -983,7 +1029,7 @@ function isNeteaseTrackId(trackId) {
 }
 
 function startMiniPlayerSwipe(event) {
-  if (!isMobile.value || fullPlayerOpen.value || props.hidden || trackSummary.value?.busy || swipeTrackBusy.value || player.state.isLoading
+  if (!isMobile.value || fullPlayerOpen.value || props.hidden || miniTrackSummary.value?.busy || swipeTrackBusy.value || player.state.isLoading
     || event.pointerType !== 'touch' || event.isPrimary === false || event.button > 0) return
   const element = event.currentTarget
   const text = element.querySelector('.mobile-track-open')?.getBoundingClientRect()
@@ -992,7 +1038,7 @@ function startMiniPlayerSwipe(event) {
     || event.clientY < Math.min(text.top, play.top) || event.clientY > Math.max(text.bottom, play.bottom)) return
   miniPlayerSwipe = {
     id: event.pointerId, x: event.clientX, y: event.clientY,
-    width: trackSummary.value?.getSwipeWidth?.() ?? text.width,
+    width: miniTrackSummary.value?.getSwipeWidth?.() ?? text.width,
     axis: null, element
   }
 }
@@ -1008,7 +1054,7 @@ function moveMiniPlayerSwipe(event) {
     miniPlayerSwipe.axis = axis
     if (event.isTrusted) miniPlayerSwipe.element.setPointerCapture(event.pointerId)
   }
-  trackSummary.value?.drag?.(dx)
+  miniTrackSummary.value?.drag?.(dx)
   miniPlayerSuppressClickUntil = Date.now() + 500
   event.preventDefault()
   event.stopPropagation()
@@ -1028,7 +1074,7 @@ function finishMiniPlayerSwipe(event) {
 }
 
 async function finishMiniPlayerTrackSwipe(direction) {
-  const request = await trackSummary.value?.finish?.(direction)
+  const request = await miniTrackSummary.value?.finish?.(direction)
   if (!request) return
   if (!isMobile.value || fullPlayerOpen.value || props.hidden) {
     await request.complete(false)
@@ -1044,7 +1090,7 @@ function cancelMiniPlayerSwipe(event, { settle = true } = {}) {
   miniPlayerSwipe = null
   if (swipe.axis === 'horizontal') miniPlayerSuppressClickUntil = Date.now() + 500
   if (swipe.element.hasPointerCapture?.(swipe.id)) swipe.element.releasePointerCapture(swipe.id)
-  if (settle && swipe.axis === 'horizontal') void trackSummary.value?.cancel?.()
+  if (settle && swipe.axis === 'horizontal') void miniTrackSummary.value?.cancel?.()
 }
 
 function suppressMiniPlayerSwipeClick(event) {
@@ -1172,7 +1218,8 @@ function handlePlayerEscape(event) {
 }
 
 function syncPlayerBarHeight() {
-  const height = playerBar.value?.getBoundingClientRect?.().height
+  const bar = isMobile.value && !fullPlayerOpen.value ? miniPlayerBar.value : playerBar.value
+  const height = bar?.getBoundingClientRect?.().height
 
   if (Number.isFinite(height) && height > 0) {
     playerBarHeight.value = Math.ceil(height)
