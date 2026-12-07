@@ -99,7 +99,7 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.artist-libra
   font-weight: 400;
 }
 
-/* Tabs are navigation, filters are quieter selections. Neither is a pill wall. */
+/* Tabs retain their navigation treatment; secondary filters share artist-style chips. */
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover > .tabs, .discover .filter-row, .discover .playlist-category-strip, .discover .artist-filter-panel > div, .artist-detail-tabs, .artist-detail-tags, .podcast-view .podcast-filter-options, .podcast-view .podcast-chip-row, .mv-tabs, .mv-filter-group) {
   min-width: 0;
   max-width: 100%;
@@ -251,35 +251,33 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.artist-filte
   font-weight: 400;
 }
 
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .filter-row button, .playlist-category-chip, .artist-filter-panel button, .podcast-filter-options button, .podcast-chip-row button, .mv-filter-group button) {
-  min-width: 44px;
-  min-height: 44px;
-  height: auto;
-  padding: 0 12px;
+/* One chip style for category, region, type and sorting filters. */
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .filter-row button, .playlist-category-chip, .artist-filter-panel button, .podcast-filter-options button, .podcast-chip-row button, .mv-filter-group button, .playlist-category-modal__group button) {
+  min-width: max-content;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 10px;
-  color: var(--pages-muted);
-  background: transparent;
+  border-radius: 999px;
+  color: var(--pages-text);
+  background: var(--pages-surface);
   box-shadow: none;
   font-size: 13px;
   font-weight: 500;
   touch-action: manipulation;
+  transform: none;
   transition: color 140ms var(--pages-ease), background-color 140ms var(--pages-ease);
 }
 
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .filter-row button.active, .playlist-category-chip.active, .artist-filter-panel button.active, .podcast-filter-options button.active, .podcast-chip-row button.active, .mv-filter-group button.active) {
-  padding-inline: 12px;
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .filter-row button.active, .playlist-category-chip.active, .artist-filter-panel button.active, .podcast-filter-options button.active, .podcast-chip-row button.active, .mv-filter-group button.active, .playlist-category-modal__group button.active) {
+  padding-inline: 14px;
   border: 0;
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.1);
   box-shadow: none;
-  font-weight: 650;
+  font-weight: 600;
 }
 
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-category-chip--all {
-  padding-inline: 0 12px;
-  color: var(--pages-text);
-}
 
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-filter-panel {
@@ -287,7 +285,7 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist
   margin-bottom: 24px;
 }
 
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-filter-panel > div {
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .artist-filter-panel > div, .discover .filter-row, .discover .playlist-category-strip, .podcast-view .podcast-filter-options, .podcast-view .podcast-chip-row, .mv-filter-group, .playlist-category-modal__group > div) {
   gap: 10px;
   padding: 2px 1px;
 }
@@ -303,24 +301,6 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist
   white-space: nowrap;
 }
 
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-filter-panel button {
-  min-width: max-content;
-  min-height: 28px;
-  height: 28px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  color: var(--pages-text);
-  background: var(--pages-surface);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-filter-panel button.active {
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-  font-weight: 600;
-}
 
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .discover .artist-library-section {
   min-height: calc(100dvh - var(--mobile-nav-height, 64px) - var(--mobile-mini-height, 72px) - var(--mobile-bottom-inset, 0px) - 48px);
@@ -374,7 +354,7 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .artist-initial-i
 }
 
 /* Explicit controls only: never reset buttons or geometry inside song rows. */
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover-error button, .playlist-load-more button, .artist-load-more button, .album-scroll-sentinel button, .artist-tab-load-more button, .library-empty button, .playlist-action, .album-action, .album-stats button, .artist-play-all, .podcast-action, .podcast-load-more, .podcast-text-button, .podcast-autoload button, .podcast-showcase__head a, .podcast-rank-select select, .mv-section-head button, .mv-detail-action, .vip-claim-button, .login-modal__button, .login-send-button, .comment-modal__retry, .feature-modal__close, .playlist-category-modal__close, .playlist-category-modal__group button) {
+html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover-error button, .playlist-load-more button, .artist-load-more button, .album-scroll-sentinel button, .artist-tab-load-more button, .library-empty button, .playlist-action, .album-action, .album-stats button, .artist-play-all, .podcast-action, .podcast-load-more, .podcast-text-button, .podcast-autoload button, .podcast-showcase__head a, .podcast-rank-select select, .mv-section-head button, .mv-detail-action, .vip-claim-button, .login-modal__button, .login-send-button, .comment-modal__retry, .feature-modal__close, .playlist-category-modal__close) {
   min-width: 44px;
   min-height: 44px;
   height: auto;
@@ -1813,8 +1793,6 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-categor
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-category-modal__head strong { font-size: 22px; font-weight: 650; }
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-category-modal__head span { color: var(--pages-muted); font-size: 12px; font-weight: 400; }
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-category-modal__body { min-height: 0; max-height: none; padding: 20px; gap: 24px; overscroll-behavior-y: contain; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-category-modal__group button { padding-inline: 12px; border: 0; border-radius: 10px; color: var(--pages-muted); background: var(--pages-surface-soft); font-size: 13px; font-weight: 500; box-shadow: none; }
-html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .playlist-category-modal__group button.active { color: var(--accent); background: rgba(var(--accent-rgb), 0.1); }
 
 /* Honest states and matching neutral skeletons; no fixture data added. */
 html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover-error, .discover-loading, .album-empty, .library-empty, .artist-tab-empty) {
@@ -1894,7 +1872,7 @@ html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .pl
   html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .mv-view .mv-state__retry:hover:not(:disabled) { background: var(--accent-hover); }
   html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .mv-view .mv-state__retry--secondary:hover { background: var(--pages-surface); }
   html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) .mv-view .mv-watch__empty .mv-state__retry:hover { background: rgba(255, 255, 255, 0.24); }
-  html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .filter-row button, .artist-filter-panel button, .playlist-category-chip, .podcast-filter-options button, .podcast-chip-row button, .mv-filter-group button, .hero__arrow):hover:not(.active) {
+  html:is([data-layout='mobile-2d'], [data-layout='compact-2d']) :is(.discover .filter-row button, .artist-filter-panel button, .playlist-category-chip, .podcast-filter-options button, .podcast-chip-row button, .mv-filter-group button, .playlist-category-modal__group button, .hero__arrow):hover:not(.active) {
     color: var(--pages-text);
     background: var(--pages-surface-soft);
     box-shadow: none;

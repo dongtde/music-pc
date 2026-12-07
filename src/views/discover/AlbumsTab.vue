@@ -1,5 +1,50 @@
 <template>
   <section ref="pageRoot" class="discover-page albums-page">
+    <section
+      v-if="loading"
+      class="albums-skeleton skeleton-section skeleton-section--album-rank"
+      aria-hidden="true"
+    >
+      <div class="album-rank-list">
+        <article
+          v-for="item in ALBUM_RANK_SKELETON_COUNT"
+          :key="`album-rank-skeleton-${item}`"
+          class="skeleton-album-rank-card"
+        >
+          <span class="skeleton-cover skeleton-cover--album-rank" />
+          <span class="skeleton-line skeleton-line--artist-name" />
+          <span class="skeleton-line skeleton-line--artist-meta" />
+        </article>
+      </div>
+    </section>
+    <section
+      v-else-if="topAlbums.length && (!error || albums.length)"
+      class="album-rank-panel"
+      aria-label="热门专辑"
+    >
+      <div class="album-rank-list">
+        <router-link
+          v-for="album in topAlbums"
+          :key="album.id"
+          :to="`/album/${album.id}`"
+          class="album-rank-row"
+        >
+          <span class="album-rank-cover">
+            <img
+              v-if="album.coverUrl"
+              :src="album.coverUrl"
+              :alt="album.title"
+              loading="lazy"
+              decoding="async"
+            />
+            <Disc3 v-else :size="28" />
+          </span>
+          <strong>{{ album.title }}</strong>
+          <small>{{ album.artist }}</small>
+        </router-link>
+      </div>
+    </section>
+
     <div class="filter-row album-filter-row" aria-label="专辑地区">
       <button
         v-for="area in albumAreas"
@@ -13,21 +58,6 @@
     </div>
 
     <div v-if="loading" class="albums-skeleton" aria-busy="true" aria-label="正在加载专辑">
-      <section class="skeleton-section skeleton-section--album-rank">
-        <span class="skeleton-title skeleton-title--small" />
-        <div class="album-rank-list">
-          <article
-            v-for="item in ALBUM_RANK_SKELETON_COUNT"
-            :key="`album-rank-skeleton-${item}`"
-            class="skeleton-album-rank-card"
-          >
-            <span class="skeleton-cover skeleton-cover--album-rank" />
-            <span class="skeleton-line skeleton-line--artist-name" />
-            <span class="skeleton-line skeleton-line--artist-meta" />
-          </article>
-        </div>
-      </section>
-
       <span class="skeleton-title skeleton-title--small" />
       <div class="album-grid">
         <article
@@ -48,31 +78,6 @@
     </div>
 
     <template v-else>
-      <section v-if="topAlbums.length" class="album-rank-panel">
-        <h2 class="section-title compact album-rank-title">本周热碟</h2>
-        <div class="album-rank-list">
-          <router-link
-            v-for="album in topAlbums"
-            :key="album.id"
-            :to="`/album/${album.id}`"
-            class="album-rank-row"
-          >
-            <span class="album-rank-cover">
-              <img
-                v-if="album.coverUrl"
-                :src="album.coverUrl"
-                :alt="album.title"
-                loading="lazy"
-                decoding="async"
-              />
-              <Disc3 v-else :size="28" />
-            </span>
-            <strong>{{ album.title }}</strong>
-            <small>{{ album.artist }}</small>
-          </router-link>
-        </div>
-      </section>
-
       <header class="album-library-head">
         <SectionTitle :title="`${activeAreaLabel}新碟`" compact />
         <small v-if="total">共 {{ total }} 张</small>
